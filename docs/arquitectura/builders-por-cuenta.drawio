@@ -1,0 +1,137 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="cli-anything" agent="cli-anything-drawio/1.0.0" version="24.0.0">
+  <diagram id="diagram_1796046707529609" name="Page-1">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;Store Theme Builder por cuenta&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=20;fontColor=#03044e;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="16.0" width="520.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Una app, una instalación y settings por cuenta. Card 648 · Builder 0.3.0" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=12;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="46.0" width="520.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="shared" value="&lt;b&gt;lindo.store-theme-builder&lt;/b&gt;&lt;br&gt;una versión · vendor lindo&lt;br&gt;vtex deploy: llega sola a cada cuenta" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffed00;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="667.0" y="16.0" width="300.0" height="64.0" as="geometry" />
+        </mxCell>
+        <mxCell id="h0" value="&lt;b&gt;STRAPI (*.lindo.la)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="112.0" width="210.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="&lt;b&gt;JENKINS&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="340.0" y="112.0" width="210.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" value="&lt;b&gt;BUILDER EN LA CUENTA&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#5b5d86;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="660.0" y="112.0" width="210.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="h3" value="&lt;b&gt;REPO DEL THEME (lindoSoftware)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="980.0" y="112.0" width="210.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="h4" value="&lt;b&gt;TIENDA&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="1300.0" y="112.0" width="210.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r1c0" value="&lt;b&gt;Strapi de lindoqa&lt;/b&gt;&lt;br&gt;ioadmin.lindo.la" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="150.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r1c1" value="&lt;b&gt;Jenkins de lindoqa&lt;/b&gt;&lt;br&gt;BUILDER_DEPLOY_URL&lt;br&gt;credencial deploy-token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="340.0" y="150.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r1c2" value="&lt;b&gt;lindoqa · master&lt;/b&gt;&lt;br&gt;githubRepository: vacío (default)&lt;br&gt;deployToken" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde6;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="660.0" y="150.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r1c3" value="&lt;b&gt;lindo-vtexio-store-theme&lt;/b&gt;&lt;br&gt;rama staging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="980.0" y="150.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r1c4" value="&lt;b&gt;Tienda lindoqa&lt;/b&gt;&lt;br&gt;preprod y master" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1300.0" y="150.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r1e1" value="webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;" edge="1" parent="1" source="r1c0" target="r1c1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r1e2" value="POST&lt;br&gt;X-Deploy-Token" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d80a0a;fontColor=#d80a0a;fontSize=11;labelBackgroundColor=#ffffff;html=1;strokeWidth=2;" edge="1" parent="1" source="r1c1" target="r1c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r1e3" value="commit&lt;br&gt;en staging" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;" edge="1" parent="1" source="r1c2" target="r1c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r1e4" value="Release&lt;br&gt;theme (CI)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;" edge="1" parent="1" source="r1c3" target="r1c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r1r" value="lee el contenido (GraphQL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#5b5d86;fontColor=#5b5d86;fontSize=11;labelBackgroundColor=#ffffff;html=1;dashed=1;exitX=0.2;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="r1c2" target="r1c0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2c0" value="&lt;b&gt;Strapi de modomarket&lt;/b&gt;&lt;br&gt;cms-modomarket.lindo.la&lt;br&gt;(propuesto, DevOps)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="310.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r2c1" value="&lt;b&gt;Jenkins de modomarket&lt;/b&gt;&lt;br&gt;→ preprod--modomarketar&lt;br&gt;hasta el corte del 10/12" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="340.0" y="310.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r2c2" value="&lt;b&gt;modomarketar · preprod&lt;/b&gt;&lt;br&gt;githubRepository:&lt;br&gt;lindo-vtexio-modomarket-theme" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde6;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="660.0" y="310.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r2c3" value="&lt;b&gt;lindo-vtexio-modomarket-theme&lt;/b&gt;&lt;br&gt;rama staging" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="980.0" y="310.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r2c4" value="&lt;b&gt;Tienda modomarketar&lt;/b&gt;&lt;br&gt;preprod; master desde el 10/12" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#03044e;fontSize=12;arcSize=8;" vertex="1" parent="1">
+          <mxGeometry x="1300.0" y="310.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r2e1" value="webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;" edge="1" parent="1" source="r2c0" target="r2c1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2e2" value="POST&lt;br&gt;X-Deploy-Token" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d80a0a;fontColor=#d80a0a;fontSize=11;labelBackgroundColor=#ffffff;html=1;strokeWidth=2;" edge="1" parent="1" source="r2c1" target="r2c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2e3" value="commit&lt;br&gt;en staging" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;" edge="1" parent="1" source="r2c2" target="r2c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2e4" value="Release&lt;br&gt;theme (CI)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;" edge="1" parent="1" source="r2c3" target="r2c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r2r" value="lee el contenido (GraphQL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#5b5d86;fontColor=#5b5d86;fontSize=11;labelBackgroundColor=#ffffff;html=1;dashed=1;exitX=0.2;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="r2c2" target="r2c0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3c0" value="&lt;b&gt;Strapi de alberdisa&lt;/b&gt;&lt;br&gt;cms-alberdisa.lindo.la (a crear)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#5b5d86;fontSize=12;arcSize=8;dashed=1;opacity=55;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="470.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r3c1" value="&lt;b&gt;Jenkins de alberdisa&lt;/b&gt;&lt;br&gt;a crear" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#5b5d86;fontSize=12;arcSize=8;dashed=1;opacity=55;" vertex="1" parent="1">
+          <mxGeometry x="340.0" y="470.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r3c2" value="&lt;b&gt;alberdisa&lt;/b&gt;&lt;br&gt;repo a definir" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffde6;strokeColor=#03044e;fontColor=#5b5d86;fontSize=12;arcSize=8;dashed=1;opacity=55;" vertex="1" parent="1">
+          <mxGeometry x="660.0" y="470.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r3c3" value="&lt;b&gt;theme de alberdisa&lt;/b&gt;&lt;br&gt;a crear" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#5b5d86;fontSize=12;arcSize=8;dashed=1;opacity=55;" vertex="1" parent="1">
+          <mxGeometry x="980.0" y="470.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r3c4" value="&lt;b&gt;Tienda alberdisa&lt;/b&gt;&lt;br&gt;card 617" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#03044e;fontColor=#5b5d86;fontSize=12;arcSize=8;dashed=1;opacity=55;" vertex="1" parent="1">
+          <mxGeometry x="1300.0" y="470.0" width="210.0" height="84.0" as="geometry" />
+        </mxCell>
+        <mxCell id="r3e1" value="webhook" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;opacity=55;" edge="1" parent="1" source="r3c0" target="r3c1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3e2" value="POST&lt;br&gt;X-Deploy-Token" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#d80a0a;fontColor=#d80a0a;fontSize=11;labelBackgroundColor=#ffffff;html=1;opacity=55;strokeWidth=2;" edge="1" parent="1" source="r3c1" target="r3c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3e3" value="commit&lt;br&gt;en staging" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;opacity=55;" edge="1" parent="1" source="r3c2" target="r3c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3e4" value="Release&lt;br&gt;theme (CI)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;opacity=55;" edge="1" parent="1" source="r3c3" target="r3c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r3r" value="lee el contenido (GraphQL)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#5b5d86;fontColor=#5b5d86;fontSize=11;labelBackgroundColor=#ffffff;html=1;dashed=1;opacity=55;exitX=0.2;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="r3c2" target="r3c0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#03044e;fontColor=#03044e;fontSize=11;labelBackgroundColor=#ffffff;html=1;dashed=1;endArrow=none;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="shared" target="r1c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="spine" value="misma app instalada en cada cuenta;&lt;br&gt;los settings cambian por cuenta" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=11;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="980.0" y="30.0" width="360.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Rojo&lt;/b&gt;: lleva X-Deploy-Token (sin token, 401).   &lt;b&gt;Punteado&lt;/b&gt;: el Builder lee el Strapi de su cuenta.   &lt;b&gt;Gris&lt;/b&gt;: todavía no existe.   Cada fila es una cuenta y no se cruza con las otras." style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=12;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="600.0" width="1500.0" height="30.0" as="geometry" />
+        </mxCell>
+        <mxCell id="legend2" value="Por cuenta (settings): githubRepository, githubBranchName, githubToken, strapiURL, strapiToken, deployToken, reconcileToken.   Igual en todas: owner lindoSoftware, rutas del theme, Strapi bajo *.lindo.la, vendor de los bloques = vendor del Builder." style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=12;fontColor=#5b5d86;" vertex="1" parent="1">
+          <mxGeometry x="20.0" y="628.0" width="1500.0" height="30.0" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

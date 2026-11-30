@@ -15,7 +15,7 @@
     {
       "name": "outbound-access",
       "attrs": {
-        "host": "ioadmin.lindo.la",
+        "host": "*.lindo.la",
         "path": "*"
       }
     },
@@ -46,6 +46,11 @@
         "description": "Enter your Github Token (ghp_aDNpnTl1G...)",
         "type": "string"
       },
+      "githubRepository": {
+        "title": "GITHUB Repository",
+        "description": "Repositorio del store theme de esta cuenta dentro de lindoSoftware (ej. lindo-vtexio-store-theme). Vacío = lindo-vtexio-store-theme.",
+        "type": "string"
+      },
       "githubBranchName": {
         "title": "GITHUB Branch Name",
         "description": "Enter your Github branch name (main, staging, etc...)",
@@ -64,6 +69,11 @@
       "reconcileToken": {
         "title": "Reconcile Token",
         "description": "Secreto compartido que habilita POST /_v/reconcile. Se manda en el header X-Reconcile-Token. Sin este valor el endpoint rechaza todo.",
+        "type": "string"
+      },
+      "deployToken": {
+        "title": "Deploy Token",
+        "description": "Secreto compartido que habilita POST /_v/deploy. Se manda en el header X-Deploy-Token. Sin este valor el endpoint rechaza todo.",
         "type": "string"
       }
     }

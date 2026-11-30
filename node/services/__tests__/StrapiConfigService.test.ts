@@ -27,6 +27,14 @@ describe('StrapiConfigService.getConfig', () => {
     })
   })
 
+  it('devuelve el origen normalizado, no el valor crudo', async () => {
+    mockSettings({ strapiURL: '  https://CMS.lindo.la/some/path?q=1  ' })
+
+    const config = await StrapiConfigService.getConfig({} as Context)
+
+    expect(config.url).toBe('https://cms.lindo.la')
+  })
+
   it('rechaza una url fuera de lindo.la', async () => {
     mockSettings({ strapiURL: 'https://evil.com' })
 

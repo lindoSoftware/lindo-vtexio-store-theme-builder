@@ -64,15 +64,17 @@ Constantes fijas en `node/env.ts`: `GIT_OWNER` (`lindoSoftware`), `GIT_API_URL` 
 `CUSTOM_PAGE_PATH`. Los bloques `<vendor>.product-summary` usan el vendor del propio
 Builder (`VTEX_APP_VENDOR`, por defecto `lindo`).
 
-**Strapi tiene que colgar de `*.lindo.la`:** la policy `outbound-access` del manifest
-habilita ese host comodín (más `api.github.com`), así que un Strapi en otro dominio no
-se puede consultar sin tocar el manifest.
+**Strapi tiene que colgar de `lindo.la`:** la policy `outbound-access` del manifest permite
+cualquier host (`"*"`) porque el proxy de salida de VTEX no respeta el comodín `*.lindo.la`
+(probado en lindoqa el 30/11: el build lo acepta pero la conexión TLS se corta). Por eso el
+Builder valida en código, antes de cualquier request, que `strapiURL` sea
+`https://<subdominio>.lindo.la` y rechaza cualquier otra cosa.
 
 ## Instalar en otra cuenta
 
 1. Instalar `lindo.store-theme-builder` en la cuenta.
 2. Cargar los settings en el admin: `githubToken`, **`githubRepository`** (repo del theme
-   de esa cuenta), `githubBranchName`, `strapiURL` (bajo `*.lindo.la`), `strapiToken`
+   de esa cuenta), `githubBranchName`, `strapiURL` (`https://<subdominio>.lindo.la`), `strapiToken`
    (opcional), `deployToken` y `reconcileToken` (generarlos, p. ej. `openssl rand -hex 32`;
    nunca commitearlos).
    **Ojo con `githubRepository`:** si queda vacío, la cuenta commitea en el repo de

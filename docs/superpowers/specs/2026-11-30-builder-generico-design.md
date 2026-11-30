@@ -20,6 +20,10 @@ esa cuenta en el repo del theme de esa cuenta. El primer cliente es modomarket (
 2. **Cualquier Strapi bajo `lindo.la`:** la policy `outbound-access` pasa de `ioadmin.lindo.la` a `*.lindo.la`
    (decisión de Ruben, camino A). Cada Strapi nuevo cuelga de un subdominio de `lindo.la` (p. ej.
    `cms-modomarket.lindo.la`) y no hace falta una versión nueva del Builder por cliente.
+   **Cambio 30/11:** probado en lindoqa, VTEX acepta `*.lindo.la` al linkear pero su proxy de salida no lo respeta
+   (Strapi responde "Client network socket disconnected before secure TLS connection was established"). Con `"*"`
+   anda. Decisión de Ruben: el manifest usa `"host": "*"` y el Builder valida en código (`StrapiConfigService`) que
+   `strapiURL` sea `https://<sub>.lindo.la`; cualquier otra cosa se rechaza antes de pedirle nada a Strapi.
 3. **`/_v/deploy` con token, cerrado desde el día uno** (decisión de Ruben, camino 1): setting `deployToken` y header
    `X-Deploy-Token`, con la misma lógica que `/_v/reconcile` (falla cerrado si falta el setting, comparación en
    tiempo constante). Cierra el hallazgo `2026-09-22-deploy-endpoint-sin-autenticacion.md`.

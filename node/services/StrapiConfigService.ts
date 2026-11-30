@@ -1,4 +1,5 @@
 import { SettingsHelper } from '../utils/SettingsHelper'
+import { assertStrapiUrl } from '../utils/strapiUrl'
 
 export interface StrapiConfig {
   url: string
@@ -10,8 +11,12 @@ export class StrapiConfigService {
   public static async getConfig(ctx: Context): Promise<StrapiConfig> {
     const settings = new SettingsHelper(ctx)
 
+    const url = await settings.getRequiredSetting('strapiURL')
+
+    assertStrapiUrl(url)
+
     return {
-      url: await settings.getRequiredSetting('strapiURL'),
+      url,
       token: await settings.getSetting('strapiToken'),
     }
   }

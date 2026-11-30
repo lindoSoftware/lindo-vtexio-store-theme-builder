@@ -4,6 +4,7 @@ export type AppSettings = {
   strapiURL: string
   strapiToken?: string
   reconcileToken?: string
+  deployToken?: string
 }
 
 export class SettingsHelper {

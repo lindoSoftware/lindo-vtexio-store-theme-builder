@@ -34,12 +34,15 @@ export interface GithubCommit {
  */
 /** Secreto que el ctx de test manda y que los settings mockeados esperan. */
 export const TEST_RECONCILE_TOKEN = 'token-de-test'
+/** Secreto que el ctx de test manda a `/_v/deploy` y que los settings esperan. */
+export const TEST_DEPLOY_TOKEN = 'deploy-token-de-test'
 
 export function buildGithubCtx(
   repo: Record<string, GithubFile> = {},
-  /** Headers del request. Por defecto, los de un reconcile autorizado. */
+  /** Headers del request. Por defecto, los de un request autorizado. */
   headers: Record<string, string> = {
     'x-reconcile-token': TEST_RECONCILE_TOKEN,
+    'x-deploy-token': TEST_DEPLOY_TOKEN,
   }
 ): {
   ctx: Context
@@ -75,6 +78,7 @@ export function buildGithubCtx(
           githubToken: 'token',
           githubBranchName: 'staging',
           reconcileToken: TEST_RECONCILE_TOKEN,
+          deployToken: TEST_DEPLOY_TOKEN,
         }),
       },
     },

@@ -18,16 +18,22 @@ export interface RepoFile {
 
 export default class GitHubClient extends ExternalClient {
   private octokit: Octokit
-  private branch = 'main'
+  private branch = ''
+  private repository = ''
 
   constructor(context: IOContext, options?: InstanceOptions) {
     super(ENV.GIT_API_URL ?? '', context, options)
     this.octokit = new Octokit({ auth: '' })
   }
 
-  public async init(token: string, branch?: string): Promise<void> {
+  public async init(
+    token: string,
+    branch: string,
+    repository: string
+  ): Promise<void> {
     this.octokit = new Octokit({ auth: token })
-    this.branch = branch ?? 'main'
+    this.branch = branch
+    this.repository = repository
   }
 
   // Obtener contenido de un archivo (método público para usar en CommitJsonCommand)
@@ -37,7 +43,7 @@ export default class GitHubClient extends ExternalClient {
     try {
       const response = await this.octokit.repos.getContent({
         owner: ENV.GIT_OWNER ?? '',
-        repo: ENV.GIT_REPOSITORY ?? '',
+        repo: this.repository,
         path,
         ref: this.branch,
       })
@@ -67,7 +73,7 @@ export default class GitHubClient extends ExternalClient {
     try {
       const response = await this.octokit.repos.getContent({
         owner: ENV.GIT_OWNER ?? '',
-        repo: ENV.GIT_REPOSITORY ?? '',
+        repo: this.repository,
         path,
         ref: this.branch,
       })
@@ -101,7 +107,7 @@ export default class GitHubClient extends ExternalClient {
       if (isUpdate) {
         const { data } = await this.octokit.repos.getContent({
           owner: ENV.GIT_OWNER ?? '',
-          repo: ENV.GIT_REPOSITORY ?? '',
+          repo: this.repository,
           path,
           ref: this.branch,
         })
@@ -128,7 +134,7 @@ export default class GitHubClient extends ExternalClient {
       // ✅ Si llegó hasta acá, o el archivo no existe o cambió
       const response = await this.octokit.repos.createOrUpdateFileContents({
         owner: ENV.GIT_OWNER ?? '',
-        repo: ENV.GIT_REPOSITORY ?? '',
+        repo: this.repository,
         path,
         message:
           message || (isUpdate ? 'Automated update file' : 'Creating new file'),
@@ -170,7 +176,7 @@ export default class GitHubClient extends ExternalClient {
     message: string
   ): Promise<IOResponse<any>> {
     const owner = ENV.GIT_OWNER ?? ''
-    const repo = ENV.GIT_REPOSITORY ?? ''
+    const repo = this.repository
 
     const upserts = changes.upserts ?? []
     const deletions = changes.deletions ?? []
@@ -261,7 +267,7 @@ export default class GitHubClient extends ExternalClient {
     try {
       const response = await this.octokit.repos.deleteFile({
         owner: ENV.GIT_OWNER ?? '',
-        repo: ENV.GIT_REPOSITORY ?? '',
+        repo: this.repository,
         path,
         message: 'Deleting file',
         sha,
@@ -295,7 +301,7 @@ export default class GitHubClient extends ExternalClient {
   ): Promise<{ files: RepoFile[]; truncated: boolean }> {
     const { data } = await this.octokit.git.getTree({
       owner: ENV.GIT_OWNER ?? '',
-      repo: ENV.GIT_REPOSITORY ?? '',
+      repo: this.repository,
       tree_sha: this.branch,
       recursive: 'true',
     })

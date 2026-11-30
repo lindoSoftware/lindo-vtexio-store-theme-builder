@@ -1,7 +1,8 @@
+import ENV from '../env'
 import { SettingsHelper } from './SettingsHelper'
 
 /**
- * Inicializa el cliente de GitHub con el token y el branch configurados en los
+ * Inicializa el cliente de GitHub con el token, el branch y el repo configurados en los
  * app settings. Lanza si falta alguno de los dos.
  */
 export async function initGitHubClient(ctx: Context): Promise<void> {
@@ -10,5 +11,12 @@ export async function initGitHubClient(ctx: Context): Promise<void> {
   const token = await settings.getRequiredSetting('githubToken')
   const branch = await settings.getRequiredSetting('githubBranchName')
 
-  await ctx.clients.github.init(token, branch)
+  // El admin guarda '' al vaciar el campo: vacío o solo espacios = default.
+  const configured = (await settings.getSetting('githubRepository'))?.trim()
+  const repository =
+    configured !== undefined && configured !== ''
+      ? configured
+      : ENV.DEFAULT_GIT_REPOSITORY
+
+  await ctx.clients.github.init(token, branch, repository)
 }

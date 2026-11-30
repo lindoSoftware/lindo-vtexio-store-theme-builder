@@ -5,6 +5,7 @@ export type AppSettings = {
   strapiToken?: string
   reconcileToken?: string
   deployToken?: string
+  githubRepository?: string
 }
 
 export class SettingsHelper {

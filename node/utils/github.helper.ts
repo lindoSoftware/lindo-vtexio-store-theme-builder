@@ -3,7 +3,8 @@ import { SettingsHelper } from './SettingsHelper'
 
 /**
  * Inicializa el cliente de GitHub con el token, el branch y el repo configurados en los
- * app settings. Lanza si falta alguno de los dos.
+ * app settings. Lanza si falta el token o el branch; el repo es opcional (vacío o solo
+ * espacios = `lindo-vtexio-store-theme`).
  */
 export async function initGitHubClient(ctx: Context): Promise<void> {
   const settings = new SettingsHelper(ctx)

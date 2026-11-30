@@ -50,12 +50,15 @@ Se configuran en el admin de VTEX (`settingsSchema` del `manifest.json`):
 | Setting | Requerido | Descripción |
 | --- | --- | --- |
 | `githubToken` | Sí | Token de GitHub (`ghp_...`) con permiso de escritura sobre el repo del theme |
-| `githubRepository` | No | Repo del store theme de esta cuenta dentro de `lindoSoftware`. Vacío = `lindo-vtexio-store-theme` |
+| `githubRepository` | Sí, salvo lindoqa | Repo del store theme de esta cuenta dentro de `lindoSoftware`. Vacío = `lindo-vtexio-store-theme` (el de lindoqa) |
 | `githubBranchName` | Sí | Branch destino de los commits (`main`, `staging`, etc.) |
 | `strapiURL` | Sí | URL base de Strapi (ej. `https://strapi-instance-url.com`) |
 | `strapiToken` | No | API Token read-only de Strapi. Si se deja vacío, las queries usan el rol Public |
 | `deployToken` | Sí | Secreto compartido de `POST /_v/deploy` (header `X-Deploy-Token`). Sin él el endpoint rechaza todo |
 | `reconcileToken` | Solo para reconcile | Secreto compartido de `POST /_v/reconcile` (header `X-Reconcile-Token`). Sin él el endpoint rechaza todo |
+
+`deployToken` y `reconcileToken` se generan, no se tipean: por ejemplo
+`openssl rand -hex 32`. Nunca se commitean.
 
 Constantes fijas en `node/env.ts`: `GIT_OWNER` (`lindoSoftware`), `GIT_API_URL` y
 `CUSTOM_PAGE_PATH`. Los bloques `<vendor>.product-summary` usan el vendor del propio
@@ -68,13 +71,19 @@ se puede consultar sin tocar el manifest.
 ## Instalar en otra cuenta
 
 1. Instalar `lindo.store-theme-builder` en la cuenta.
-2. Cargar los settings en el admin: `githubToken`, `githubRepository` (repo del theme de
-   esa cuenta), `githubBranchName`, `strapiURL` (bajo `*.lindo.la`), `strapiToken`
-   (opcional), `deployToken` y `reconcileToken`.
+2. Cargar los settings en el admin: `githubToken`, **`githubRepository`** (repo del theme
+   de esa cuenta), `githubBranchName`, `strapiURL` (bajo `*.lindo.la`), `strapiToken`
+   (opcional), `deployToken` y `reconcileToken` (generarlos, p. ej. `openssl rand -hex 32`;
+   nunca commitearlos).
+   **Ojo con `githubRepository`:** si queda vacío, la cuenta commitea en el repo de
+   lindoqa, `lindo-vtexio-store-theme` (y con el branch `staging` eso dispara el release
+   del theme de lindoqa).
 3. En el Jenkins del Strapi de la cuenta, definir las variables de entorno
    `BUILDER_DEPLOY_URL` y `BUILDER_RECONCILE_URL` (las URLs de `/_v/deploy` y
-   `/_v/reconcile` de esa cuenta) y la credencial `deploy-token` con el valor de
-   `deployToken`; el pipeline lo manda en `X-Deploy-Token`.
+   `/_v/reconcile` de esa cuenta) y las credenciales: `deploy-token` (secret text, con el
+   valor de `deployToken`; el pipeline lo manda en `X-Deploy-Token`) y `reconcile-token`
+   (secret text, mismo valor que el setting `reconcileToken`; lo usa el job nocturno de
+   reconcile).
 
 ## Quién dispara el deploy
 

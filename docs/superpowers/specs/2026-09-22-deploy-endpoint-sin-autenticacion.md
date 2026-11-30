@@ -2,7 +2,8 @@
 
 **Fecha:** 2026-09-22
 **Rama revisada:** `staging` contra `main`
-**Estado:** abierto, sin arreglar
+**Estado:** resuelto en 0.3.0 (card 648): /_v/deploy exige X-Deploy-Token contra el setting deployToken y falla cerrado.
+**Estado anterior:** abierto, sin arreglar
 **Severidad:** alta
 **Confianza:** 9/10
 

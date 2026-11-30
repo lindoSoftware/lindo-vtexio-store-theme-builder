@@ -85,4 +85,30 @@ describe('ClusterBlockProcessor', () => {
       blocks['lindo.product-summary:list-context.product-list#cluster-1'].props
     ).toEqual({ title: 'Promos de la semana', collection: '2' })
   })
+
+  describe('con VTEX_APP_VENDOR', () => {
+    const original = process.env.VTEX_APP_VENDOR
+
+    afterEach(() => {
+      if (original === undefined) delete process.env.VTEX_APP_VENDOR
+      else process.env.VTEX_APP_VENDOR = original
+    })
+
+    it('arma los ids con el vendor del Builder', () => {
+      process.env.VTEX_APP_VENDOR = 'lindola'
+      const { builder, blocks } = createLayoutBuilder()
+
+      new ClusterBlockProcessor(builder, '').process(section())
+
+      const productList =
+        'lindola.product-summary:list-context.product-list#cluster-1'
+
+      expect(blocks[productList].blocks).toEqual([
+        'lindola.product-summary:product-summary.shelf#cluster',
+      ])
+      expect(
+        blocks['lindo.product-summary:list-context.product-list#cluster-1']
+      ).toBeUndefined()
+    })
+  })
 })

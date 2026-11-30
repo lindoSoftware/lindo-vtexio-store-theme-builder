@@ -6,6 +6,8 @@ import type { DeployRequestBody } from '../typings/request-body'
 import type { CustomPagesData } from '../typings/custompage-response'
 import { readRequestBodyAsJSON } from '../utils/middleware.helper'
 import { BadRequestError } from '../utils/BadRequestError'
+import { UnauthorizedError } from '../utils/UnauthorizedError'
+import { assertSharedSecret } from '../utils/sharedSecret'
 import { BuildJsonCommand } from './commands/BuildJsonCommand'
 import { CommitJsonCommand } from './commands/CommitJsonCommand'
 import { SectionStrategyFactory } from './strategies/cms/SectionStrategyFactory'
@@ -13,8 +15,18 @@ import { StrapiConfigService } from '../services/StrapiConfigService'
 import type { CustomPageRemoval } from '../services/CustomPageRemovalService'
 import { CustomPageRemovalService } from '../services/CustomPageRemovalService'
 
+/** Header con el secreto compartido. Lo manda el job de Jenkins. */
+export const DEPLOY_TOKEN_HEADER = 'x-deploy-token'
+
 export async function deploy(ctx: Context, next: () => Promise<any>) {
   try {
+    // Antes de leer el body, el CMS o GitHub.
+    await assertSharedSecret(ctx, {
+      setting: 'deployToken',
+      header: DEPLOY_TOKEN_HEADER,
+      label: 'deploy',
+    })
+
     const params = await readRequestBodyAsJSON<DeployRequestBody>(ctx.req)
 
     ctx.status = 200
@@ -29,7 +41,10 @@ export async function deploy(ctx: Context, next: () => Promise<any>) {
 
     // Solo los errores de request propagan su status: un 404/409 de GitHub no
     // tiene que salir como status de este endpoint.
-    ctx.status = err instanceof BadRequestError ? err.status : 500
+    ctx.status =
+      err instanceof BadRequestError || err instanceof UnauthorizedError
+        ? err.status
+        : 500
     ctx.body = response
   }
 

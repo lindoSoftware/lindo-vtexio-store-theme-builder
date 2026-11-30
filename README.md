@@ -2,7 +2,8 @@
 
 Servicio VTEX IO (builder `node`) que genera los archivos de layout del store theme
 a partir del contenido publicado en **Strapi** y los commitea automáticamente en el
-repositorio de GitHub del theme (`lindoSoftware/lindo-vtexio-store-theme`).
+repositorio de GitHub del theme (dentro del owner `lindoSoftware`; el repo se elige con el
+setting `githubRepository`, por defecto `lindo-vtexio-store-theme`).
 
 Flujo general:
 
@@ -49,12 +50,42 @@ Se configuran en el admin de VTEX (`settingsSchema` del `manifest.json`):
 | Setting | Requerido | Descripción |
 | --- | --- | --- |
 | `githubToken` | Sí | Token de GitHub (`ghp_...`) con permiso de escritura sobre el repo del theme |
+| `githubRepository` | Sí, salvo lindoqa | Repo del store theme de esta cuenta dentro de `lindoSoftware`. Vacío = `lindo-vtexio-store-theme` (el de lindoqa) |
 | `githubBranchName` | Sí | Branch destino de los commits (`main`, `staging`, etc.) |
 | `strapiURL` | Sí | URL base de Strapi (ej. `https://strapi-instance-url.com`) |
 | `strapiToken` | No | API Token read-only de Strapi. Si se deja vacío, las queries usan el rol Public |
+| `deployToken` | Sí | Secreto compartido de `POST /_v/deploy` (header `X-Deploy-Token`). Sin él el endpoint rechaza todo |
+| `reconcileToken` | Solo para reconcile | Secreto compartido de `POST /_v/reconcile` (header `X-Reconcile-Token`). Sin él el endpoint rechaza todo |
 
-Constantes fijas en `node/env.ts`: `GIT_OWNER`, `GIT_REPOSITORY`, `GIT_API_URL` y
-`CUSTOM_PAGE_PATH`.
+`deployToken` y `reconcileToken` se generan, no se tipean: por ejemplo
+`openssl rand -hex 32`. Nunca se commitean.
+
+Constantes fijas en `node/env.ts`: `GIT_OWNER` (`lindoSoftware`), `GIT_API_URL` y
+`CUSTOM_PAGE_PATH`. Los bloques `<vendor>.product-summary` usan el vendor del propio
+Builder (`VTEX_APP_VENDOR`, por defecto `lindo`).
+
+**Strapi tiene que colgar de `lindo.la`:** la policy `outbound-access` del manifest permite
+cualquier host (`"*"`) porque el proxy de salida de VTEX no respeta el comodín `*.lindo.la`
+(probado en lindoqa el 30/11: el build lo acepta pero la conexión TLS se corta). Por eso el
+Builder valida en código, antes de cualquier request, que `strapiURL` sea
+`https://<subdominio>.lindo.la` y rechaza cualquier otra cosa.
+
+## Instalar en otra cuenta
+
+1. Instalar `lindo.store-theme-builder` en la cuenta.
+2. Cargar los settings en el admin: `githubToken`, **`githubRepository`** (repo del theme
+   de esa cuenta), `githubBranchName`, `strapiURL` (`https://<subdominio>.lindo.la`), `strapiToken`
+   (opcional), `deployToken` y `reconcileToken` (generarlos, p. ej. `openssl rand -hex 32`;
+   nunca commitearlos).
+   **Ojo con `githubRepository`:** si queda vacío, la cuenta commitea en el repo de
+   lindoqa, `lindo-vtexio-store-theme` (y con el branch `staging` eso dispara el release
+   del theme de lindoqa).
+3. En el Jenkins del Strapi de la cuenta, definir las variables de entorno
+   `BUILDER_DEPLOY_URL` y `BUILDER_RECONCILE_URL` (las URLs de `/_v/deploy` y
+   `/_v/reconcile` de esa cuenta) y las credenciales: `deploy-token` (secret text, con el
+   valor de `deployToken`; el pipeline lo manda en `X-Deploy-Token`) y `reconcile-token`
+   (secret text, mismo valor que el setting `reconcileToken`; lo usa el job nocturno de
+   reconcile).
 
 ## Quién dispara el deploy
 
@@ -84,7 +115,20 @@ Dos huecos de ese hook, que explican buena parte del drift que se acumula en el 
 
 ### `POST /_v/deploy`
 
-Público. Construye y commitea el layout de una sección.
+Construye y commitea el layout de una sección. **Requiere el header `X-Deploy-Token`** con
+el valor del setting `deployToken`:
+
+```sh
+curl -X POST https://staging--lindoqa.myvtex.com/_v/deploy \
+  -H 'Content-Type: application/json' \
+  -H "X-Deploy-Token: <deployToken>" \
+  -d '{"section":"navbar"}'
+```
+
+Sin el header, con un valor incorrecto, o **con el setting sin configurar o vacío**,
+responde `401` con `{"success": false, "error": "Unauthorized"}`. Falla cerrado y el
+chequeo corre antes de leer el body, así que no se consulta Strapi ni se toca GitHub. Usa
+el mismo helper que `/_v/reconcile`.
 
 **Body**
 
@@ -239,7 +283,7 @@ trigger no corrió.
 
 **Body:** `{}` (o ausente). Cualquier campo que llegue se ignora.
 
-**Requiere autenticación**, a diferencia de `/_v/deploy`. El request tiene que traer el
+**Requiere autenticación**, igual que `/_v/deploy`. El request tiene que traer el
 header `X-Reconcile-Token` con el valor del setting `reconcileToken` de la app:
 
 ```sh
@@ -282,8 +326,9 @@ Se eligió el secreto compartido: una sola llamada, URL estable, y el
 `rateLimitPerReplica: { concurrent: 1 }` sigue acotando el abuso. El costo es que la ruta
 sigue siendo alcanzable y el rechazo es responsabilidad de este código, no de VTEX.
 
-`/_v/deploy` no lleva token: solo agrega contenido, y sumarle uno obligaría a tocar el job
-que ya corre en producción.
+`/_v/deploy` usa el mismo esquema desde la 0.3.0 (header `X-Deploy-Token` contra el setting
+`deployToken`, falla cerrado): desde que puede borrar archivos ya no alcanza con que "solo
+agregue contenido". El job de Jenkins manda el token desde la credencial `deploy-token`.
 
 **Respuesta OK (200)**
 

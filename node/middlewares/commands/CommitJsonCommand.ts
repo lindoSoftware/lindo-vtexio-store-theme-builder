@@ -83,11 +83,15 @@ export class CommitJsonCommand<
       const writesRoutes = Boolean(routesFile) || this.hasRemovals
 
       for (let attempt = 1; ; attempt++) {
-        // routes.json se vuelve a armar en cada intento: si la rama avanzó, el
-        // merge tiene que partir de lo que dejó la otra publicación.
+        // routes.json se lee del mismo commit sobre el que se commitea, y se
+        // vuelve a armar en cada intento: si la rama avanzó, el update del ref
+        // da 422 y el merge parte de lo que dejó la otra publicación.
+        // eslint-disable-next-line no-await-in-loop
+        const parentSha = await this.ctx.clients.github.getHeadSha()
+
         const routesUpsert = writesRoutes
           ? // eslint-disable-next-line no-await-in-loop
-            await this.buildRoutesUpsert(routesFile?.content ?? '{}')
+            await this.buildRoutesUpsert(routesFile?.content ?? '{}', parentSha)
           : undefined
 
         const upserts = routesUpsert
@@ -97,7 +101,8 @@ export class CommitJsonCommand<
         // eslint-disable-next-line no-await-in-loop
         const res = await this.ctx.clients.github.commitFiles(
           { upserts, deletions: this.removal.filePaths },
-          this.commitMessage()
+          this.commitMessage(),
+          parentSha
         )
 
         if (!res?.data?.error) {
@@ -140,11 +145,15 @@ export class CommitJsonCommand<
    * se acaba de publicar, y por eso este es el único lugar del deploy que
    * escribe el archivo.
    */
-  private async buildRoutesUpsert(newContent: string): Promise<GitHubUpsert> {
+  private async buildRoutesUpsert(
+    newContent: string,
+    ref: string
+  ): Promise<GitHubUpsert> {
     const filePath = env.ROUTES_FILE_PATH
 
     const existingContent = await this.ctx.clients.github.getFileContent(
-      filePath
+      filePath,
+      ref
     )
 
     const newRoutes = JSON.parse(newContent)

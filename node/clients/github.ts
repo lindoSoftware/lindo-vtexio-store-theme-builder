@@ -36,16 +36,33 @@ export default class GitHubClient extends ExternalClient {
     this.repository = repository
   }
 
-  // Obtener contenido de un archivo (método público para usar en CommitJsonCommand)
+  /** SHA del commit al que apunta hoy la branch. */
+  public async getHeadSha(): Promise<string> {
+    const { data: ref } = await this.octokit.git.getRef({
+      owner: ENV.GIT_OWNER ?? '',
+      repo: this.repository,
+      ref: `heads/${this.branch}`,
+    })
+
+    return ref.object.sha
+  }
+
+  /**
+   * Obtener contenido de un archivo (método público para usar en CommitJsonCommand).
+   *
+   * @param ref Commit o branch desde el que se lee. Por defecto, la branch
+   * configurada.
+   */
   public async getFileContent(
-    path: string
+    path: string,
+    ref: string = this.branch
   ): Promise<{ sha?: string; exists: boolean; content?: string }> {
     try {
       const response = await this.octokit.repos.getContent({
         owner: ENV.GIT_OWNER ?? '',
         repo: this.repository,
         path,
-        ref: this.branch,
+        ref,
       })
 
       if ('sha' in response.data && 'content' in response.data) {
@@ -170,10 +187,17 @@ export default class GitHubClient extends ExternalClient {
    *
    * Si el árbol resultante es idéntico al actual no se commitea nada, para no
    * generar builds al vacío.
+   *
+   * @param parentSha Commit sobre el que se commitea. Quien leyó archivos del
+   * repo para armar los cambios pasa el commit del que los leyó: si la branch
+   * avanzó desde entonces, el update del ref no es fast-forward y GitHub lo
+   * rechaza con 422 en lugar de pisar lo que se commiteó en el medio. Por
+   * defecto, el commit actual de la branch.
    */
   public async commitFiles(
     changes: { upserts?: GitHubUpsert[]; deletions?: string[] },
-    message: string
+    message: string,
+    parentSha?: string
   ): Promise<IOResponse<any>> {
     const owner = ENV.GIT_OWNER ?? ''
     const repo = this.repository
@@ -188,18 +212,12 @@ export default class GitHubClient extends ExternalClient {
     try {
       // El ref siempre devuelve el commit real de la branch, así que el árbol
       // base nunca queda desactualizado.
-      const { data: ref } = await this.octokit.git.getRef({
-        owner,
-        repo,
-        ref: `heads/${this.branch}`,
-      })
-
-      const parentSha = ref.object.sha
+      const parentCommitSha = parentSha ?? (await this.getHeadSha())
 
       const { data: parent } = await this.octokit.git.getCommit({
         owner,
         repo,
-        commit_sha: parentSha,
+        commit_sha: parentCommitSha,
       })
 
       const tree = [
@@ -238,7 +256,7 @@ export default class GitHubClient extends ExternalClient {
         repo,
         message,
         tree: newTree.sha,
-        parents: [parentSha],
+        parents: [parentCommitSha],
       })
 
       const response = await this.octokit.git.updateRef({

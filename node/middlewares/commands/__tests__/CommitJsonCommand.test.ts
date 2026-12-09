@@ -229,6 +229,33 @@ describe('CommitJsonCommand · un commit por publicación', () => {
     )
   })
 
+  it('lee routes.json del mismo commit sobre el que commitea', async () => {
+    // Si routes.json se leyera por nombre de rama, otra publicación podría
+    // mover la rama entre la lectura y el commit, y sus rutas se perderían
+    // sin que GitHub rechace nada.
+    const { ctx, github } = buildGithubCtx({
+      [ROUTES_FILE_PATH]: jsonFile(publishedRoutes),
+    })
+
+    github.getHeadSha
+      .mockResolvedValueOnce('sha-1')
+      .mockResolvedValueOnce('sha-2')
+    github.commitFiles
+      .mockResolvedValueOnce(notFastForward)
+      .mockResolvedValueOnce(committed)
+
+    await commit(ctx, [pageFile, routesFile])
+
+    expect(github.getFileContent.mock.calls).toEqual([
+      [ROUTES_FILE_PATH, 'sha-1'],
+      [ROUTES_FILE_PATH, 'sha-2'],
+    ])
+    expect(github.commitFiles.mock.calls.map((call) => call[2])).toEqual([
+      'sha-1',
+      'sha-2',
+    ])
+  })
+
   it('se rinde después de 3 intentos', async () => {
     const { ctx, github } = buildGithubCtx()
 

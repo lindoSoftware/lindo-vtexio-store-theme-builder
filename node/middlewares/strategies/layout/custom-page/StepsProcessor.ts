@@ -23,6 +23,7 @@ export class StepsProcessor extends CustomPageBlockProcessor<ComponentSharedStep
         'flex-layout.col',
         `step-${itemId}`
       )
+
       const children: string[] = []
 
       if (step.icon?.url) {

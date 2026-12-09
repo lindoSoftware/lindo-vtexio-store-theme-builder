@@ -16,7 +16,9 @@ describe('RichTextProcessor', () => {
     const layout = builder.build()
     const block = layout['rich-text#terminos-y-condiciones-0']
 
-    expect(layout[pageKey].blocks).toContain('rich-text#terminos-y-condiciones-0')
+    expect(layout[pageKey].blocks).toContain(
+      'rich-text#terminos-y-condiciones-0'
+    )
     expect(block.props).toEqual({
       text: '## 1. Introducción',
       blockClass: 'custom-page-content',

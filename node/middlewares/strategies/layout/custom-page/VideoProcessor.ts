@@ -32,6 +32,7 @@ export class VideoProcessor extends CustomPageBlockProcessor<ComponentSharedVide
       'flex-layout.col',
       `video-media-${index}`
     )
+
     const iframeBlock = this.generateBlockName('iframe', `video-${index}`)
 
     this.addToPage(pageKey, rowBlock)
@@ -66,7 +67,10 @@ export class VideoProcessor extends CustomPageBlockProcessor<ComponentSharedVide
 
       this.createBlock(titleBlock, {
         blockName: titleBlock,
-        props: { text: section.videoTitle, blockClass: 'custom-page-video-title' },
+        props: {
+          text: section.videoTitle,
+          blockClass: 'custom-page-video-title',
+        },
       })
       textChildren.push(titleBlock)
     }

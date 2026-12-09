@@ -16,6 +16,7 @@ export interface GithubMock {
   init: jest.Mock
   getFileContent: jest.Mock
   createOrUpdateFile: jest.Mock
+  getHeadSha: jest.Mock
   commitFiles: jest.Mock
   deleteFile: jest.Mock
   listFiles: jest.Mock
@@ -50,6 +51,7 @@ export function buildGithubCtx(
 } {
   const github: GithubMock = {
     init: jest.fn().mockResolvedValue(undefined),
+    getHeadSha: jest.fn().mockResolvedValue('head-sha'),
     getFileContent: jest.fn(
       async (path: string): Promise<GithubFile> =>
         repo[path] ?? { exists: false }

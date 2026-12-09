@@ -20,7 +20,9 @@ function createLayoutBuilder() {
   }
 }
 
-const group = (overrides: Partial<StaticBannerGroup> = {}): StaticBannerGroup => ({
+const group = (
+  overrides: Partial<StaticBannerGroup> = {}
+): StaticBannerGroup => ({
   name: 'Promociones bancarias',
   beginning: '2026-01-01T00:00:00.000Z',
   expiration: '2076-01-01T00:00:00.000Z',
@@ -52,7 +54,9 @@ describe('MultipleStaticBannerProcessor', () => {
     )
 
     expect(home).toEqual(['flex-layout.row#static-banner-1'])
-    expect(blocks['list-context.image-list#static-banner-1'].props.images).toEqual([
+    expect(
+      blocks['list-context.image-list#static-banner-1'].props.images
+    ).toEqual([
       {
         image: 'https://strapi/uploads/naranja.png',
         mobileImage: 'https://strapi/uploads/naranja-mobile.png',
@@ -67,7 +71,7 @@ describe('MultipleStaticBannerProcessor', () => {
 
     new MultipleStaticBannerProcessor(builder, '').process(section([group()]))
 
-    const props = blocks['slider-layout#static-banner-1'].props
+    const { props } = blocks['slider-layout#static-banner-1']
 
     expect(props.blockClass).toBe('mh2-mv3')
     expect(props.infinite).toBe(true)
@@ -82,14 +86,25 @@ describe('MultipleStaticBannerProcessor', () => {
       section([
         group({
           banners: [
-            { image: { url: '/a.png' }, mobileImage: null, link: '', text: null },
+            {
+              image: { url: '/a.png' },
+              mobileImage: null,
+              link: '',
+              text: null,
+            },
           ],
         }),
       ])
     )
 
-    expect(blocks['list-context.image-list#static-banner-1'].props.images).toEqual([
-      { image: '/a.png', mobileImage: '/a.png', link: { url: '', openNewTab: false } },
+    expect(
+      blocks['list-context.image-list#static-banner-1'].props.images
+    ).toEqual([
+      {
+        image: '/a.png',
+        mobileImage: '/a.png',
+        link: { url: '', openNewTab: false },
+      },
     ])
   })
 

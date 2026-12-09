@@ -52,41 +52,40 @@ export class FormProcessor extends CustomPageBlockProcessor<ComponentSharedForm>
       'rich-text',
       `form-success-${suffix}`
     )
+
     const submitBlock = this.generateBlockName('form-submit', suffix)
 
     // 1. Un input por campo del schema, en el orden de `required`
     const inputs = orderedFields(
       schema.schema.properties,
       schema.schema.required
-    ).map(
-      ([key, details]) => {
-        const isDropdown = !!(details.enum && details.enum.length > 0)
-        // Un texto que admite más de una línea (ej. comentario de 500) va en un área de texto
-        const isLongText = !isDropdown && (details.maxLength ?? 0) > 100
-        const blockType: InputType = isDropdown
-          ? 'form-input.dropdown'
-          : isLongText
-          ? 'form-input.textarea'
-          : 'form-input.text'
+    ).map(([key, details]) => {
+      const isDropdown = !!(details.enum && details.enum.length > 0)
+      // Un texto que admite más de una línea (ej. comentario de 500) va en un área de texto
+      const isLongText = !isDropdown && (details.maxLength ?? 0) > 100
+      const blockType: InputType = isDropdown
+        ? 'form-input.dropdown'
+        : isLongText
+        ? 'form-input.textarea'
+        : 'form-input.text'
 
-        const inputBlockName = this.generateBlockName(
-          blockType,
-          `${key}-${suffix}`
-        )
+      const inputBlockName = this.generateBlockName(
+        blockType,
+        `${key}-${suffix}`
+      )
 
-        this.createBlock(inputBlockName, {
-          blockName: inputBlockName,
-          props: {
-            pointer: `#/properties/${key}`,
-            label: details.title || key,
-            placeholder: details.description || '',
-            blockClass: 'custom-form-input',
-          },
-        })
+      this.createBlock(inputBlockName, {
+        blockName: inputBlockName,
+        props: {
+          pointer: `#/properties/${key}`,
+          label: details.title || key,
+          placeholder: details.description || '',
+          blockClass: 'custom-form-input',
+        },
+      })
 
-        return { blockName: inputBlockName, blockType }
-      }
-    )
+      return { blockName: inputBlockName, blockType }
+    })
 
     // 2. Dos columnas: los campos de texto cortos seguidos van de a dos en una
     // fila (Nombre | Apellido, Email | Teléfono). Los desplegables y las áreas
@@ -143,8 +142,7 @@ export class FormProcessor extends CustomPageBlockProcessor<ComponentSharedForm>
       props: {
         // Título + texto + link al inicio (card 641, mockup 7EWK6rEVaDjNHvCv3qF6yq · A);
         // el theme lo estila con los handles de rich-text (custom-form-success-text).
-        text:
-          '### ¡Gracias por escribirnos!\n\nRecibimos tu mensaje y te vamos a responder a la brevedad.\n\n[Volver al inicio](/)',
+        text: '### ¡Gracias por escribirnos!\n\nRecibimos tu mensaje y te vamos a responder a la brevedad.\n\n[Volver al inicio](/)',
         textAlignment: 'CENTER',
         textPosition: 'CENTER',
         blockClass: 'custom-form-success-text',

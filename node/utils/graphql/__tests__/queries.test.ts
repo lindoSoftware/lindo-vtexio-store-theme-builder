@@ -58,4 +58,3 @@ describe.each([
     expect(query).not.toMatch(new RegExp(`\\b${field}\\s*\\{`))
   })
 })
-

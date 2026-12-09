@@ -97,11 +97,17 @@ describe('FormProcessor', () => {
   })
 
   it('arma el mensaje de enviado con título, texto y link al inicio', () => {
-    const layout = build('contactanos', 'sh_contact_us', properties, 'contact_us')
+    const layout = build(
+      'contactanos',
+      'sh_contact_us',
+      properties,
+      'contact_us'
+    )
 
-    expect(layout['rich-text#contactanos-form-success-sh_contact_us-0'].props).toEqual({
-      text:
-        '### ¡Gracias por escribirnos!\n\nRecibimos tu mensaje y te vamos a responder a la brevedad.\n\n[Volver al inicio](/)',
+    expect(
+      layout['rich-text#contactanos-form-success-sh_contact_us-0'].props
+    ).toEqual({
+      text: '### ¡Gracias por escribirnos!\n\nRecibimos tu mensaje y te vamos a responder a la brevedad.\n\n[Volver al inicio](/)',
       textAlignment: 'CENTER',
       textPosition: 'CENTER',
       blockClass: 'custom-form-success-text',
@@ -119,9 +125,9 @@ describe('FormProcessor', () => {
   })
 
   it('falla si el schema no trae entidad', () => {
-    expect(() => build('no-recibi-mi-pedido', 'sh_help', properties, '')).toThrow(
-      new Error('Form schema sh_help has no entity')
-    )
+    expect(() =>
+      build('no-recibi-mi-pedido', 'sh_help', properties, '')
+    ).toThrow(new Error('Form schema sh_help has no entity'))
   })
 
   it('ordena los campos según required (MySQL desordena las claves del JSON)', () => {

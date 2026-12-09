@@ -104,8 +104,12 @@ describe('MultipleImageSelectorProcessor', () => {
     expect(blocks['flex-layout.row#image-selector-title-1'].props).toEqual({
       blockClass: 'categoriesSlider',
     })
-    expect(blocks['flex-layout.row#image-selector-slider-2'].props).toBeUndefined()
-    expect(blocks['flex-layout.row#image-selector-title-2'].props).toBeUndefined()
+    expect(
+      blocks['flex-layout.row#image-selector-slider-2'].props
+    ).toBeUndefined()
+    expect(
+      blocks['flex-layout.row#image-selector-title-2'].props
+    ).toBeUndefined()
   })
 
   it('sin sliders vigentes no agrega nada', () => {

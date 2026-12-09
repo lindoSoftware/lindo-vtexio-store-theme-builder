@@ -155,3 +155,131 @@ describe('CommitJsonCommand · routes.json', () => {
     expect(github.commitFiles).not.toHaveBeenCalled()
   })
 })
+
+const PAGE_PATH = 'store/blocks/pages/custom/sucursales/sucursalesnu.jsonc'
+
+/** Respuesta de GitHub cuando la rama avanzó entre la lectura y el update. */
+const notFastForward = {
+  status: 422,
+  data: { error: { status: 422, message: 'Update is not a fast forward' } },
+}
+
+const committed = { status: 200, data: { action: 'committed' } }
+
+describe('CommitJsonCommand · un commit por publicación', () => {
+  it('commitea la página y routes.json en un solo commit', async () => {
+    const { ctx, github } = buildGithubCtx({
+      [ROUTES_FILE_PATH]: jsonFile(publishedRoutes),
+    })
+
+    await commit(ctx, [pageFile, routesFile], removal)
+
+    expect(commits(github)).toHaveLength(1)
+
+    const [only] = commits(github)
+
+    expect(only.upserts.map((file) => file.path)).toEqual(
+      expect.arrayContaining([PAGE_PATH, ROUTES_FILE_PATH])
+    )
+    expect(only.deletions).toEqual([OLD_PAGE_FILE])
+    expect(github.createOrUpdateFile).not.toHaveBeenCalled()
+  })
+
+  it('commitea solo los archivos si no hay routes.json ni bajas', async () => {
+    const { ctx, github } = buildGithubCtx({
+      [ROUTES_FILE_PATH]: jsonFile(publishedRoutes),
+    })
+
+    await commit(ctx, [pageFile])
+
+    expect(commits(github)).toHaveLength(1)
+    expect(commits(github)[0].upserts.map((file) => file.path)).toEqual([
+      PAGE_PATH,
+    ])
+    expect(github.getFileContent).not.toHaveBeenCalledWith(ROUTES_FILE_PATH)
+    expect(github.createOrUpdateFile).not.toHaveBeenCalled()
+  })
+
+  it('reintenta si la rama avanzó, con el routes.json releído', async () => {
+    const { ctx, github } = buildGithubCtx()
+
+    github.getFileContent
+      .mockResolvedValueOnce(jsonFile(publishedRoutes))
+      .mockResolvedValueOnce(
+        jsonFile({
+          ...publishedRoutes,
+          'store.custom#faq2': { path: '/faq2' },
+        })
+      )
+    github.commitFiles
+      .mockResolvedValueOnce(notFastForward)
+      .mockResolvedValueOnce(committed)
+
+    await commit(ctx, [pageFile, routesFile])
+
+    expect(github.commitFiles).toHaveBeenCalledTimes(2)
+
+    const routes = JSON.parse(
+      commits(github)[1].upserts.find((file) => file.path === ROUTES_FILE_PATH)!
+        .content
+    )
+
+    expect(Object.keys(routes)).toEqual(
+      expect.arrayContaining(['store.custom#faq2', 'store.custom#sucursalesnu'])
+    )
+  })
+
+  it('se rinde después de 3 intentos', async () => {
+    const { ctx, github } = buildGithubCtx()
+
+    github.commitFiles.mockResolvedValue(notFastForward)
+
+    await expect(commit(ctx, [pageFile, routesFile])).rejects.toBeDefined()
+    expect(github.commitFiles).toHaveBeenCalledTimes(3)
+  })
+
+  it('no reintenta otros errores', async () => {
+    const { ctx, github } = buildGithubCtx()
+
+    github.commitFiles.mockResolvedValue({
+      status: 500,
+      data: { error: { status: 500, message: 'boom' } },
+    })
+
+    await expect(commit(ctx, [pageFile])).rejects.toBeDefined()
+    expect(github.commitFiles).toHaveBeenCalledTimes(1)
+  })
+
+  it('no commitea si nada cambió', async () => {
+    const { ctx, github } = buildGithubCtx()
+
+    github.commitFiles.mockResolvedValue({
+      status: 200,
+      data: { action: 'skipped', reason: 'No changes detected' },
+    })
+
+    await commit(ctx, [pageFile])
+
+    expect(github.commitFiles).toHaveBeenCalledTimes(1)
+  })
+
+  it('nombra el commit con la sección', async () => {
+    const { ctx, github } = buildGithubCtx()
+
+    await commit(ctx, [pageFile])
+
+    expect(commits(github)[0].message).toBe('Automated update custom-page')
+  })
+
+  it('suma al mensaje las páginas dadas de baja', async () => {
+    const { ctx, github } = buildGithubCtx({
+      [ROUTES_FILE_PATH]: jsonFile(publishedRoutes),
+    })
+
+    await commit(ctx, [pageFile, routesFile], removal)
+
+    expect(commits(github)[0].message).toBe(
+      'Automated update custom-page and remove 1 stale custom page(s)'
+    )
+  })
+})

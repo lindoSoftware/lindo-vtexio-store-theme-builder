@@ -3,12 +3,22 @@ import type { SectionDataMap } from '../../typings/sections-map'
 import { initGitHubClient } from '../../utils/github.helper'
 import { normalizeRepoPath } from '../../utils/normalizeRepoPath'
 import env from '../../env'
+import type { GitHubUpsert } from '../../clients/github'
 import type { CustomPageRemoval } from '../../services/CustomPageRemovalService'
 import type { GeneratedFile } from './BuildJsonCommand'
 
 const ROUTES_FILENAME = 'routes.json'
 
 const NOTHING_TO_REMOVE: CustomPageRemoval = { routeKeys: [], filePaths: [] }
+
+/**
+ * Intentos de commit si la rama avanza entre la lectura y el update del ref
+ * (otra publicación casi al mismo tiempo).
+ */
+const MAX_COMMIT_ATTEMPTS = 3
+
+/** Status con el que GitHub rechaza un update del ref que no es fast-forward. */
+const NOT_FAST_FORWARD = 422
 
 export class CommitJsonCommand<
   TSection extends keyof SectionDataMap = keyof SectionDataMap
@@ -38,7 +48,11 @@ export class CommitJsonCommand<
   }
 
   /**
-   * Ejecuta el comando principal
+   * Ejecuta el comando principal: toda la publicación va en un solo commit.
+   *
+   * Cada commit en `staging` dispara un release del theme, así que uno por
+   * publicación es lo que deja que el CI arranque enseguida, sin esperar a que
+   * termine una ráfaga de commits.
    */
   public async execute(): Promise<void> {
     try {
@@ -59,24 +73,49 @@ export class CommitJsonCommand<
         (file) => file.filename === ROUTES_FILENAME
       )
 
-      const files = this.files.filter((file) => file !== routesFile)
+      const pageUpserts: GitHubUpsert[] = this.files
+        .filter((file) => file !== routesFile)
+        .map((file) => ({
+          path: normalizeRepoPath(`${file.path}/${file.filename}`),
+          content: file.content,
+        }))
 
-      // Se commitea en serie: cada commit depende del SHA que dejó el
-      // anterior, así que no se pueden paralelizar.
-      for (const file of files) {
+      const writesRoutes = Boolean(routesFile) || this.hasRemovals
+
+      for (let attempt = 1; ; attempt++) {
+        // routes.json se vuelve a armar en cada intento: si la rama avanzó, el
+        // merge tiene que partir de lo que dejó la otra publicación.
+        const routesUpsert = writesRoutes
+          ? // eslint-disable-next-line no-await-in-loop
+            await this.buildRoutesUpsert(routesFile?.content ?? '{}')
+          : undefined
+
+        const upserts = routesUpsert
+          ? [...pageUpserts, routesUpsert]
+          : pageUpserts
+
         // eslint-disable-next-line no-await-in-loop
-        await this.commitFile(file)
-      }
+        const res = await this.ctx.clients.github.commitFiles(
+          { upserts, deletions: this.removal.filePaths },
+          this.commitMessage()
+        )
 
-      // routes.json se escribe una sola vez por deploy, al final: es el único
-      // archivo que se arma leyendo el estado actual del repo.
-      if (routesFile || this.hasRemovals) {
-        await this.commitRoutesFile(routesFile?.content ?? '{}')
-      }
+        if (!res?.data?.error) {
+          this.ctx.vtex.logger.info({
+            message: `[CommitJsonCommand] ${upserts.length} file(s) ${res.data.action} (status: ${res.status})`,
+          })
 
-      this.ctx.vtex.logger.info({
-        message: `[CommitJsonCommand] Successfully committed ${this.files.length} files.`,
-      })
+          return
+        }
+
+        if (res.status !== NOT_FAST_FORWARD || attempt >= MAX_COMMIT_ATTEMPTS) {
+          throw res.data.error
+        }
+
+        this.ctx.vtex.logger.warn({
+          message: `[CommitJsonCommand] Branch moved during commit, retrying (${attempt}/${MAX_COMMIT_ATTEMPTS})`,
+        })
+      }
     } catch (error: any) {
       this.ctx.vtex.logger.error({
         message: '[CommitJsonCommand] Failed to commit files.',
@@ -88,38 +127,9 @@ export class CommitJsonCommand<
   }
 
   /**
-   * Crea o actualiza un archivo en GitHub
-   */
-  private async commitFile(file: GeneratedFile): Promise<void> {
-    const filePath = normalizeRepoPath(`${file.path}/${file.filename}`)
-
-    this.ctx.vtex.logger.info({
-      message: `[CommitJsonCommand] Syncing file: ${filePath}`,
-    })
-
-    // Commit normal para otros archivos
-    const res = await this.ctx.clients.github.createOrUpdateFile(
-      filePath,
-      file.content
-    )
-
-    if (res?.data?.error) {
-      this.ctx.vtex.logger.error({
-        message: `[CommitJsonCommand] Error syncing file: ${filePath}`,
-        error: res.data.error,
-      })
-      throw res.data.error
-    }
-
-    this.ctx.vtex.logger.info({
-      message: `[CommitJsonCommand] File ${filePath} ${res.data.action} successfully (status: ${res.status})`,
-    })
-  }
-
-  /**
-   * Commitea routes.json —merge de lo que hay en el repo con las rutas recién
-   * generadas, menos las que hayan quedado viejas— y en el MISMO commit borra
-   * los `.jsonc` de las páginas dadas de baja.
+   * Arma routes.json —merge de lo que hay en el repo con las rutas recién
+   * generadas, menos las que hayan quedado viejas— para el mismo commit que
+   * borra los `.jsonc` de las páginas dadas de baja.
    *
    * Que sea un solo commit es lo que evita que el repo pase por un estado con
    * `routes.json` apuntando a un bloque ya borrado: el theme buildea ese commit
@@ -130,80 +140,54 @@ export class CommitJsonCommand<
    * se acaba de publicar, y por eso este es el único lugar del deploy que
    * escribe el archivo.
    */
-  private async commitRoutesFile(newContent: string): Promise<void> {
+  private async buildRoutesUpsert(newContent: string): Promise<GitHubUpsert> {
     const filePath = env.ROUTES_FILE_PATH
 
-    try {
-      const existingContent = await this.ctx.clients.github.getFileContent(
-        filePath
-      )
+    const existingContent = await this.ctx.clients.github.getFileContent(
+      filePath
+    )
 
-      const newRoutes = JSON.parse(newContent)
+    const newRoutes = JSON.parse(newContent)
 
-      const existingRoutes =
-        existingContent.exists && existingContent.content
-          ? JSON.parse(existingContent.content)
-          : {}
+    const existingRoutes =
+      existingContent.exists && existingContent.content
+        ? JSON.parse(existingContent.content)
+        : {}
 
-      // Merge: las nuevas rutas sobrescriben las existentes si hay conflicto
-      const mergedRoutes: Record<string, any> = {
-        ...existingRoutes,
-        ...newRoutes,
-      }
-
-      for (const key of this.removal.routeKeys) {
-        // Una ruta que se acaba de generar nunca se da de baja, por más que
-        // venga en la lista: sería borrar la página recién publicada.
-        if (key in newRoutes) continue
-
-        delete mergedRoutes[key]
-      }
-
-      this.ctx.vtex.logger.info({
-        message: `[CommitJsonCommand] Committing routes.json - Existing: ${
-          Object.keys(existingRoutes).length
-        }, New: ${Object.keys(newRoutes).length}, Removed routes: ${
-          this.removal.routeKeys.length
-        }, Deleted files: ${this.removal.filePaths.length}, Final: ${
-          Object.keys(mergedRoutes).length
-        }`,
-      })
-
-      const res = await this.ctx.clients.github.commitFiles(
-        {
-          upserts: [
-            { path: filePath, content: JSON.stringify(mergedRoutes, null, 2) },
-          ],
-          deletions: this.removal.filePaths,
-        },
-        this.commitMessage()
-      )
-
-      if (res?.data?.error) {
-        this.ctx.vtex.logger.error({
-          message: `[CommitJsonCommand] Error committing routes.json`,
-          error: res.data.error,
-        })
-        throw res.data.error
-      }
-
-      this.ctx.vtex.logger.info({
-        message: `[CommitJsonCommand] routes.json ${res.data.action} successfully (status: ${res.status})`,
-      })
-    } catch (error: any) {
-      this.ctx.vtex.logger.error({
-        message: `[CommitJsonCommand] Error processing routes.json`,
-        error: error.message,
-      })
-      throw error
+    // Merge: las nuevas rutas sobrescriben las existentes si hay conflicto
+    const mergedRoutes: Record<string, any> = {
+      ...existingRoutes,
+      ...newRoutes,
     }
+
+    for (const key of this.removal.routeKeys) {
+      // Una ruta que se acaba de generar nunca se da de baja, por más que
+      // venga en la lista: sería borrar la página recién publicada.
+      if (key in newRoutes) continue
+
+      delete mergedRoutes[key]
+    }
+
+    this.ctx.vtex.logger.info({
+      message: `[CommitJsonCommand] routes.json - Existing: ${
+        Object.keys(existingRoutes).length
+      }, New: ${Object.keys(newRoutes).length}, Removed routes: ${
+        this.removal.routeKeys.length
+      }, Deleted files: ${this.removal.filePaths.length}, Final: ${
+        Object.keys(mergedRoutes).length
+      }`,
+    })
+
+    return { path: filePath, content: JSON.stringify(mergedRoutes, null, 2) }
   }
 
   private commitMessage(): string {
+    const message = `Automated update ${this.section}`
+
     if (!this.removal.filePaths.length) {
-      return 'Automated update routes.json'
+      return message
     }
 
-    return `Automated update routes.json and remove ${this.removal.filePaths.length} stale custom page(s)`
+    return `${message} and remove ${this.removal.filePaths.length} stale custom page(s)`
   }
 }

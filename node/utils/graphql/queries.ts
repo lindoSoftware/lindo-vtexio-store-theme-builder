@@ -9,10 +9,18 @@ export const HOME_PAGE_QUERY = `
           height
           preload
           banners(pagination: { limit: 2147483647 }) {
+            name
+            mediaType
             desktopImage {
               url
             }
             mobileImage {
+              url
+            }
+            desktopVideo {
+              url
+            }
+            mobileVideo {
               url
             }
             link

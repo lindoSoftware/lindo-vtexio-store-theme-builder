@@ -42,8 +42,9 @@ export class MultipleStaticBannerProcessor extends BlockProcessor<MultipleStatic
     this.createBlock(staticBannerList, {
       blockName: staticBannerList,
       children: [sliderLayoutPropsRow],
+      // Sin preload: los banners estáticos están debajo del slider, y un preload por imagen de toda la
+      // home competía con la primera imagen visible (en modomarket, ~230 avisos y doble descarga)
       props: {
-        preload: true,
         images: bannerGroup.banners.map((b) => ({
           image: this.strapiURL + b.image.url,
           mobileImage: b.mobileImage

@@ -53,6 +53,7 @@ export const HOME_PAGE_QUERY = `
                 url
               }
               link
+              text
             }
           }
         }

@@ -1,4 +1,5 @@
 import { MultipleStaticBannerProcessor } from '../MultipleStaticBannerProcessor'
+import { HOME_PAGE_QUERY } from '../../../../../utils/graphql/queries'
 import type {
   MultipleStaticBannerBlock,
   StaticBannerGroup,
@@ -64,6 +65,24 @@ describe('MultipleStaticBannerProcessor', () => {
         description: 'Naranja X: 4 cuotas sin interés',
       },
     ])
+  })
+
+  it('no pone preload en la lista de imágenes', () => {
+    const { builder, blocks } = createLayoutBuilder()
+
+    new MultipleStaticBannerProcessor(builder, '').process(section([group()]))
+
+    expect(
+      blocks['list-context.image-list#static-banner-1'].props
+    ).not.toHaveProperty('preload')
+  })
+
+  it('la query de la home pide el texto alternativo de cada banner', () => {
+    const fragment = HOME_PAGE_QUERY.split(
+      '... on ComponentSharedMultipleStaticBanner'
+    )[1].split('... on ')[0]
+
+    expect(fragment).toMatch(/\btext\b/)
   })
 
   it('usa blockClass e infinite, las props que lee slider-layout', () => {

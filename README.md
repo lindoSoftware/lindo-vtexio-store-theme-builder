@@ -447,7 +447,7 @@ Para usar videos el theme necesita la dependencia `vtex.store-video` 1.x y el CS
 
 Cada `Static banner` es una fila: `list-context.image-list#static-banner-N` + `slider-layout#static-banner-N`. En desktop
 se ven todos los banners de la fila; en tablet y celular, `itemsPerPageTablet` / `itemsPerPagePhone` de Strapi (1 si
-vienen vacíos), con `arrowSize: 14`. El `text` de cada banner va como `description` (texto alternativo) y un `link`
+vienen vacíos); si la fila se desliza en alguna pantalla, lleva `arrowSize: 14`. El `text` de cada banner va como `description` (texto alternativo) y un `link`
 vacío queda como `url: ''` (imagen sin link). Las listas no llevan `preload`.
 
 ## install

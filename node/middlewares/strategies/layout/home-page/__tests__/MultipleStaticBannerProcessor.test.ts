@@ -67,7 +67,7 @@ describe('MultipleStaticBannerProcessor', () => {
     ])
   })
 
-  it('sin banners por pantalla en tablet y celular, muestra 1 y flecha chica', () => {
+  it('sin banners por pantalla en tablet y celular, muestra 1; una fila de 1 no lleva flechas', () => {
     const { builder, blocks } = createLayoutBuilder()
 
     new MultipleStaticBannerProcessor(builder, '').process(section([group()]))
@@ -75,6 +75,20 @@ describe('MultipleStaticBannerProcessor', () => {
     const { props } = blocks['slider-layout#static-banner-1']
 
     expect(props.itemsPerPage).toEqual({ desktop: 1, tablet: 1, phone: 1 })
+    expect(props).not.toHaveProperty('arrowSize')
+  })
+
+  it('una fila que se desliza en tablet o celular lleva la flecha chica', () => {
+    const { builder, blocks } = createLayoutBuilder()
+    const banner = group().banners[0]
+
+    new MultipleStaticBannerProcessor(builder, '').process(
+      section([{ ...group(), banners: [banner, banner, banner] }])
+    )
+
+    const { props } = blocks['slider-layout#static-banner-1']
+
+    expect(props.itemsPerPage).toEqual({ desktop: 3, tablet: 1, phone: 1 })
     expect(props.arrowSize).toBe(14)
   })
 

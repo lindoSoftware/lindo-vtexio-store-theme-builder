@@ -45,6 +45,8 @@ export const HOME_PAGE_QUERY = `
             expiration
             columnGap
             rowGap
+            itemsPerPageTablet
+            itemsPerPagePhone
             banners(pagination: { limit: 2147483647 }) {
               image {
                 url

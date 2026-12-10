@@ -67,6 +67,44 @@ describe('MultipleStaticBannerProcessor', () => {
     ])
   })
 
+  it('sin banners por pantalla en tablet y celular, muestra 1 y flecha chica', () => {
+    const { builder, blocks } = createLayoutBuilder()
+
+    new MultipleStaticBannerProcessor(builder, '').process(section([group()]))
+
+    const { props } = blocks['slider-layout#static-banner-1']
+
+    expect(props.itemsPerPage).toEqual({ desktop: 1, tablet: 1, phone: 1 })
+    expect(props.arrowSize).toBe(14)
+  })
+
+  it('usa los banners por pantalla de tablet y celular cargados en Strapi', () => {
+    const { builder, blocks } = createLayoutBuilder()
+
+    new MultipleStaticBannerProcessor(builder, '').process(
+      section([
+        {
+          ...group(),
+          itemsPerPageTablet: 3,
+          itemsPerPagePhone: 2,
+        },
+      ])
+    )
+
+    expect(blocks['slider-layout#static-banner-1'].props.itemsPerPage).toEqual(
+      { desktop: 1, tablet: 3, phone: 2 }
+    )
+  })
+
+  it('la query de la home pide los banners por pantalla', () => {
+    const fragment = HOME_PAGE_QUERY.split(
+      '... on ComponentSharedMultipleStaticBanner'
+    )[1].split('... on ')[0]
+
+    expect(fragment).toMatch(/itemsPerPageTablet/)
+    expect(fragment).toMatch(/itemsPerPagePhone/)
+  })
+
   it('no pone preload en la lista de imágenes', () => {
     const { builder, blocks } = createLayoutBuilder()
 

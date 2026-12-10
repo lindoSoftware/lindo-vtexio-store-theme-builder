@@ -66,10 +66,12 @@ export class MultipleStaticBannerProcessor extends BlockProcessor<MultipleStatic
         infinite: true,
         showPaginationDots: 'never',
         blockClass: `mh${bannerGroup.columnGap}-mv${bannerGroup.rowGap}`,
+        // Flecha chica, como el slider de la home en los themes
+        arrowSize: 14,
         itemsPerPage: {
           desktop: bannerGroup.banners.length,
-          tablet: 1,
-          phone: 1,
+          tablet: bannerGroup.itemsPerPageTablet ?? 1,
+          phone: bannerGroup.itemsPerPagePhone ?? 1,
         },
       },
     })

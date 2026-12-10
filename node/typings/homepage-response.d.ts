@@ -78,6 +78,8 @@ export interface StaticBannerGroup {
   expiration: string // ISO 8601
   columnGap: number
   rowGap: number
+  itemsPerPageTablet?: number | null // por defecto 1
+  itemsPerPagePhone?: number | null // por defecto 1
   banners: ImageItem[]
 }
 

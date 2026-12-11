@@ -42,8 +42,9 @@ export class MultipleStaticBannerProcessor extends BlockProcessor<MultipleStatic
     this.createBlock(staticBannerList, {
       blockName: staticBannerList,
       children: [sliderLayoutPropsRow],
+      // Sin preload: los banners estáticos están debajo del slider, y un preload por imagen de toda la
+      // home competía con la primera imagen visible (en modomarket, ~230 avisos y doble descarga)
       props: {
-        preload: true,
         images: bannerGroup.banners.map((b) => ({
           image: this.strapiURL + b.image.url,
           mobileImage: b.mobileImage
@@ -59,17 +60,26 @@ export class MultipleStaticBannerProcessor extends BlockProcessor<MultipleStatic
       },
     })
 
+    const itemsPerPage = {
+      desktop: bannerGroup.banners.length,
+      tablet: bannerGroup.itemsPerPageTablet ?? 1,
+      phone: bannerGroup.itemsPerPagePhone ?? 1,
+    }
+
+    // Una fila con más banners que lugares en alguna pantalla se desliza y muestra flechas:
+    // chicas, como el slider de la home en los themes
+    const scrolls =
+      Math.min(itemsPerPage.tablet, itemsPerPage.phone) <
+      bannerGroup.banners.length
+
     this.createBlock(sliderLayoutPropsRow, {
       blockName: sliderLayoutPropsRow,
       props: {
         infinite: true,
         showPaginationDots: 'never',
         blockClass: `mh${bannerGroup.columnGap}-mv${bannerGroup.rowGap}`,
-        itemsPerPage: {
-          desktop: bannerGroup.banners.length,
-          tablet: 1,
-          phone: 1,
-        },
+        ...(scrolls ? { arrowSize: 14 } : {}),
+        itemsPerPage,
       },
     })
   }

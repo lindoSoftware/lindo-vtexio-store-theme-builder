@@ -38,8 +38,12 @@ export interface SliderBlock {
  * Banner individual dentro de un bloque "Slider"
  */
 export interface Banner {
-  desktopImage: ImageResource
-  mobileImage: ImageResource
+  name: string
+  mediaType?: 'Imagen' | 'Video' | null
+  desktopImage: ImageResource | null
+  mobileImage: ImageResource | null
+  desktopVideo?: ImageResource | null
+  mobileVideo?: ImageResource | null
   link: string
   beginning: string // ISO 8601
   expiration: string // ISO 8601
@@ -74,6 +78,8 @@ export interface StaticBannerGroup {
   expiration: string // ISO 8601
   columnGap: number
   rowGap: number
+  itemsPerPageTablet?: number | null // por defecto 1
+  itemsPerPagePhone?: number | null // por defecto 1
   banners: ImageItem[]
 }
 

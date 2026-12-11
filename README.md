@@ -428,6 +428,28 @@ Se resuelven por `appName` del contenido de Strapi:
 
 Un `appName` sin processor se ignora con un warning; no rompe el deploy.
 
+#### Slider: imágenes y videos
+
+Cada `Banner` de Strapi tiene `name`, `mediaType` (`Imagen` | `Video`; `null` cuenta como `Imagen`),
+`desktopImage`/`mobileImage` y `desktopVideo`/`mobileVideo` (todos opcionales), `link`, `beginning` y `expiration`.
+Se descartan los banners fuera de fecha. Para cada banner, si falta la variante desktop o mobile se usa la otra; un banner
+sin ningún medio del tipo elegido se saltea con un warning.
+
+- **Ningún banner es Video:** salida de siempre (`list-context.image-list#banner-N` con `slider-layout#slider`).
+- **Al menos uno es Video:** se genera `slider-layout#banner-N` con un `link#banner-N-i` (si hay link) o
+  `flex-layout.col#banner-N-i` por banner, cada uno con `responsive-layout.desktop/mobile` que contienen
+  `image#...` o `video#...` (los props `height` y `preload` del Slider no se usan).
+
+Para usar videos el theme necesita la dependencia `vtex.store-video` 1.x y el CSS de `.link--home-slide`,
+`.imageElement--home-slide` y de `vtex.store-video`.
+
+#### Banners estáticos (MultipleStaticBanner)
+
+Cada `Static banner` es una fila: `list-context.image-list#static-banner-N` + `slider-layout#static-banner-N`. En desktop
+se ven todos los banners de la fila; en tablet y celular, `itemsPerPageTablet` / `itemsPerPagePhone` de Strapi (1 si
+vienen vacíos); si la fila se desliza en alguna pantalla, lleva `arrowSize: 14`. El `text` de cada banner va como `description` (texto alternativo) y un `link`
+vacío queda como `url: ''` (imagen sin link). Las listas no llevan `preload`.
+
 ## install
 node version v20
 

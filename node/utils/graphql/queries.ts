@@ -9,10 +9,18 @@ export const HOME_PAGE_QUERY = `
           height
           preload
           banners(pagination: { limit: 2147483647 }) {
+            name
+            mediaType
             desktopImage {
               url
             }
             mobileImage {
+              url
+            }
+            desktopVideo {
+              url
+            }
+            mobileVideo {
               url
             }
             link
@@ -37,6 +45,8 @@ export const HOME_PAGE_QUERY = `
             expiration
             columnGap
             rowGap
+            itemsPerPageTablet
+            itemsPerPagePhone
             banners(pagination: { limit: 2147483647 }) {
               image {
                 url
@@ -45,6 +55,7 @@ export const HOME_PAGE_QUERY = `
                 url
               }
               link
+              text
             }
           }
         }

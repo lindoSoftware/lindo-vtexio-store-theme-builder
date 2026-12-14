@@ -170,3 +170,61 @@ describe('FormProcessor', () => {
     ])
   })
 })
+
+describe('mensaje de éxito', () => {
+  const successText = (successTitle?: string | null, successText?: string | null) => {
+    const builder = new VtexLayoutBuilder()
+    const pageKey = 'store.custom#boton-de-arrepentimiento'
+
+    builder.initializePage(pageKey)
+    new FormProcessor(builder, 'boton-de-arrepentimiento', '').process(
+      {
+        appName: 'Form',
+        schema: {
+          name: 'sh_regret',
+          entity: 'forms',
+          schema: { type: 'object', properties },
+        },
+        successTitle,
+        successText,
+      },
+      pageKey,
+      1
+    )
+
+    return builder.build()[
+      'rich-text#boton-de-arrepentimiento-form-success-sh_regret-1'
+    ].props.text
+  }
+
+  it('usa el título y el texto cargados en Strapi', () => {
+    expect(
+      successText(
+        'Recibimos tu solicitud',
+        'Te vamos a contactar para seguir con el trámite de devolución.'
+      )
+    ).toBe(
+      '### Recibimos tu solicitud\n\nTe vamos a contactar para seguir con el trámite de devolución.\n\n[Volver al inicio](/)'
+    )
+  })
+
+  it('sin campos cargados, deja el mensaje genérico de siempre', () => {
+    const generic =
+      '### ¡Gracias por escribirnos!\n\nRecibimos tu mensaje y te vamos a responder a la brevedad.\n\n[Volver al inicio](/)'
+
+    expect(successText()).toBe(generic)
+    expect(successText(null, '  ')).toBe(generic)
+  })
+
+  it('completa con el genérico solo el campo vacío', () => {
+    expect(successText('Listo', null)).toBe(
+      '### Listo\n\nRecibimos tu mensaje y te vamos a responder a la brevedad.\n\n[Volver al inicio](/)'
+    )
+  })
+
+  it('hace un párrafo por línea del texto', () => {
+    expect(successText('Listo', 'Primera línea.\r\n\r\nSegunda línea.\nTercera.')).toBe(
+      '### Listo\n\nPrimera línea.\n\nSegunda línea.\n\nTercera.\n\n[Volver al inicio](/)'
+    )
+  })
+})

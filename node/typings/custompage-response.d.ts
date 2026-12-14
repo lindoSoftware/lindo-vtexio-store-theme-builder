@@ -82,6 +82,9 @@ export interface ComponentSharedForm {
     entity: string
     schema: JSONSchema
   }
+  /** Mensaje al enviar el formulario; vacío = el genérico */
+  successTitle?: string | null
+  successText?: string | null
 }
 
 export interface JSONSchema {

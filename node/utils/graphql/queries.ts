@@ -216,6 +216,8 @@ query CustomPages($filters: CustomPageFiltersInput) {
       ... on ComponentSharedForm {
         appName
         schema
+        successTitle
+        successText
       }
       ... on ComponentSharedFaq {
         appName

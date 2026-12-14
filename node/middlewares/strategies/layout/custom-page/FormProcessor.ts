@@ -26,6 +26,30 @@ export const orderedFields = <T>(
   return Object.entries(properties).sort(([a], [b]) => rank(a) - rank(b))
 }
 
+export const DEFAULT_SUCCESS_TITLE = '¡Gracias por escribirnos!'
+export const DEFAULT_SUCCESS_TEXT =
+  'Recibimos tu mensaje y te vamos a responder a la brevedad.'
+
+/**
+ * Markdown del mensaje de éxito: título + texto + link al inicio (card 641,
+ * mockup 7EWK6rEVaDjNHvCv3qF6yq · A). Título y texto salen de Strapi
+ * (successTitle / successText del componente form); el que venga vacío usa el
+ * genérico. Cada línea del texto es un párrafo.
+ */
+export const successMarkdown = (
+  title?: string | null,
+  text?: string | null
+): string => {
+  const heading = title?.trim() || DEFAULT_SUCCESS_TITLE
+  const body = (text?.trim() || DEFAULT_SUCCESS_TEXT)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n\n')
+
+  return `### ${heading}\n\n${body}\n\n[Volver al inicio](/)`
+}
+
 export class FormProcessor extends CustomPageBlockProcessor<ComponentSharedForm> {
   public process(
     section: ComponentSharedForm,
@@ -140,9 +164,8 @@ export class FormProcessor extends CustomPageBlockProcessor<ComponentSharedForm>
     this.createBlock(successTextLink, {
       blockName: successTextLink,
       props: {
-        // Título + texto + link al inicio (card 641, mockup 7EWK6rEVaDjNHvCv3qF6yq · A);
-        // el theme lo estila con los handles de rich-text (custom-form-success-text).
-        text: '### ¡Gracias por escribirnos!\n\nRecibimos tu mensaje y te vamos a responder a la brevedad.\n\n[Volver al inicio](/)',
+        // El theme lo estila con los handles de rich-text (custom-form-success-text).
+        text: successMarkdown(section.successTitle, section.successText),
         textAlignment: 'CENTER',
         textPosition: 'CENTER',
         blockClass: 'custom-form-success-text',

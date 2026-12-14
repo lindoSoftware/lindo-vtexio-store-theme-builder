@@ -4,6 +4,11 @@ import type { GeneratedFile } from '../../commands/BuildJsonCommand'
 import { VtexLayoutBuilder } from '../layout/VtexLayoutBuilder'
 import { CustomPageBlockProcessorFactory } from '../layout/custom-page/CustomPageBlockProcessorFactory'
 import { pageHeaderClass } from '../layout/custom-page/pageHeaderClass'
+import {
+  addScopeClasses,
+  pageClass,
+  sectionClass,
+} from '../layout/custom-page/pageScopeClasses'
 import { BlockNameHelper } from '../../../utils/BlockNameHelper'
 import env from '../../../env'
 
@@ -98,20 +103,32 @@ export class CustomPageBuildJsonStrategy
         })
       }
 
+      // El build() devuelve el layout vivo: se usa para ver qué bloques agregó
+      // cada sección y sumarles las clases de alcance (pageScopeClasses).
+      const layout = layoutBuilder.build()
+      const scope = pageClass(slug)
+
+      addScopeClasses(layout, Object.keys(layout), [scope])
+
       // Procesar cada sección del content
       for (let i = 0; i < page.content.length; i++) {
         const section = page.content[i]
         const processor = processorFactory.getProcessor(section.appName)
 
         if (processor) {
+          const before = new Set(Object.keys(layout))
+
           processor.process(section, pageKey, i)
+
+          const added = Object.keys(layout).filter((name) => !before.has(name))
+
+          addScopeClasses(layout, added, [scope, sectionClass(slug, i)])
         } else {
           console.warn(`No processor found for appName: ${section.appName}`)
         }
       }
 
       // Generar archivo para esta página
-      const layout = layoutBuilder.build()
       const content = JSON.stringify(layout, null, 2)
 
       generatedFiles.push({

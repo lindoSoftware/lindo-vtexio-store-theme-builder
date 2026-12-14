@@ -10,6 +10,9 @@ import type { HomePageData } from '../typings/homepage-response'
 import type { NavbarData } from '../typings/navbar-response'
 import type { CustomPagesData } from '../typings/custompage-response'
 
+/** Tiempo máximo de cada query a Strapi. */
+export const STRAPI_TIMEOUT_MS = 10000
+
 /**
  * Interfaz genérica para cualquier respuesta GraphQL
  */
@@ -26,6 +29,11 @@ export class StrapiContentClient extends ExternalClient {
     opts?: InstanceOptions
   ) {
     super(`${baseUrl}/graphql/`, ctx, {
+      // Sin timeout propio, @vtex/api corta a los 1000 ms: desde la
+      // infraestructura de VTEX la query de todas las custom pages de
+      // modomarket (~35 KB) lo superaba siempre (500 "timeout of 1000ms
+      // exceeded", 14/12/2026). La ruta /_v/deploy tiene 60 s (service.json).
+      timeout: STRAPI_TIMEOUT_MS,
       ...opts,
       headers: {
         'Content-Type': 'application/json',

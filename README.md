@@ -450,6 +450,26 @@ se ven todos los banners de la fila; en tablet y celular, `itemsPerPageTablet` /
 vienen vacíos); si la fila se desliza en alguna pantalla, lleva `arrowSize: 14`. El `text` de cada banner va como `description` (texto alternativo) y un `link`
 vacío queda como `url: ''` (imagen sin link). Las listas no llevan `preload`.
 
+## Clases CSS de las custom pages (contrato con los themes)
+
+El Builder solo pone clases que nombran **qué es** cada bloque; cómo se ve lo decide el theme de cada cuenta. Renombrar
+una de estas clases rompe el CSS de todos los themes: si hace falta, sumar la nueva y dejar la vieja un tiempo.
+
+| Clase | Dónde |
+| --- | --- |
+| `custom-page-title`, `custom-page-subtitle` | Título y subtítulo de la página. Suman `custom-page-wide` si hay un componente ancho (sucursales, pasos o video) |
+| `custom-page-content` | Cada texto enriquecido |
+| `custom-page-steps`, `custom-page-step`, `custom-page-step-title`, `custom-page-step-text`, `custom-page-step-icon` | Componente de pasos |
+| `custom-page-faq`, `custom-page-faq-question`, `custom-page-faq-answer` | Preguntas frecuentes (la fila, cada pregunta y cada respuesta) |
+| `custom-page-video`, `custom-page-video-media`, `custom-page-video-text` | Video |
+| `custom-form-main`, `custom-form-row`, `custom-form-submit`, `custom-form-success-container`, `custom-form-success-text` | Formularios |
+| `page-<slug>` | Todo bloque de la página que ya tiene blockClass (desde 0.4.2) |
+| `page-<slug>-<n>` | Todo bloque con blockClass de la sección `n` del contenido de Strapi, contando desde 0 (el mismo número del nombre del bloque, ej. `rich-text#sobre-nosotros-1`) |
+
+`page-<slug>` y `page-<slug>-<n>` sirven para ajustar una página o una sección puntual desde el theme sin otro release.
+Si en Strapi se cambia el slug o se reordenan las secciones, cambian también: el CSS que las use hay que revisarlo.
+Usan el prefijo `page-` para no chocar con las clases fijas (una página con slug `faq` daría `custom-page-faq`).
+
 ## install
 node version v20
 

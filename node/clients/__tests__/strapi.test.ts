@@ -13,7 +13,8 @@ const ctx = {
 } as any
 
 const MISSING_FIELD = {
-  message: 'Cannot query field "offersPage" on type "Query".',
+  message:
+    'Cannot query field "offersPage" on type "Query". Did you mean "homePage"?',
 }
 
 function makeClient(post: jest.Mock) {

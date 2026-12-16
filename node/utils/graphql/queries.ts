@@ -1,9 +1,9 @@
 // Las listas anidadas (banners, images, cards, faqs, steps, tabs, links…) llevan
 // `pagination` explícita por lo mismo que `customPages` (ver el comentario de
 // CUSTOM_PAGE_QUERY): sin ella Strapi corta en 10 sin avisar.
-export const HOME_PAGE_QUERY = `
-  query HomePage {
-    homePage {
+// Fragmentos del `content` de la home y de la página de ofertas: una sola
+// constante para que las dos queries no diverjan.
+const PAGE_CONTENT_FRAGMENTS = `
       content {
         ... on ComponentSharedSlider {
           height
@@ -102,6 +102,20 @@ export const HOME_PAGE_QUERY = `
           }
         }
       }
+`
+
+export const HOME_PAGE_QUERY = `
+  query HomePage {
+    homePage {
+${PAGE_CONTENT_FRAGMENTS}
+    }
+  }
+  `
+
+export const OFFERS_PAGE_QUERY = `
+  query OffersPage {
+    offersPage {
+${PAGE_CONTENT_FRAGMENTS}
     }
   }
   `

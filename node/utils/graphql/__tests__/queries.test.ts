@@ -1,4 +1,22 @@
-import { CUSTOM_PAGE_QUERY, HOME_PAGE_QUERY, NAVBAR_QUERY } from '../queries'
+import {
+  CUSTOM_PAGE_QUERY,
+  HOME_PAGE_QUERY,
+  NAVBAR_QUERY,
+  OFFERS_PAGE_QUERY,
+} from '../queries'
+
+describe('OFFERS_PAGE_QUERY', () => {
+  const contentOf = (query: string) =>
+    query.slice(query.indexOf('content {')).replace(/\s+/g, ' ').trim()
+
+  it('consulta offersPage', () => {
+    expect(OFFERS_PAGE_QUERY).toMatch(/query OffersPage\s*\{\s*offersPage\s*\{/)
+  })
+
+  it('tiene el mismo bloque content que HOME_PAGE_QUERY', () => {
+    expect(contentOf(OFFERS_PAGE_QUERY)).toBe(contentOf(HOME_PAGE_QUERY))
+  })
+})
 
 describe('CUSTOM_PAGE_QUERY', () => {
   it('pide paginación explícita en customPages', () => {

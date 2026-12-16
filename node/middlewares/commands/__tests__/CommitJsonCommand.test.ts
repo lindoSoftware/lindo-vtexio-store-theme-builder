@@ -72,6 +72,23 @@ describe('CommitJsonCommand · routes.json', () => {
     })
   })
 
+  it('conserva la ruta de ofertas al publicar una página custom', async () => {
+    const { ctx, github } = buildGithubCtx({
+      [ROUTES_FILE_PATH]: jsonFile({
+        ...publishedRoutes,
+        'store.custom#ofertas': { path: '/ofertas' },
+      }),
+    })
+
+    await commit(ctx, [pageFile, routesFile])
+
+    expect(committedRoutes(github)).toEqual({
+      ...publishedRoutes,
+      'store.custom#ofertas': { path: '/ofertas' },
+      'store.custom#sucursalesnu': { path: '/sucursales' },
+    })
+  })
+
   it('escribe solo las rutas generadas si routes.json todavía no existe', async () => {
     const { ctx, github } = buildGithubCtx()
 

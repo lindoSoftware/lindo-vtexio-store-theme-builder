@@ -188,4 +188,58 @@ describe('ReconcilePlanService.plan', () => {
       ReconcilePlanService.plan(ctx, generatedForSucursales())
     ).rejects.toThrow('truncado')
   })
+
+  describe('página de ofertas', () => {
+    const OFERTAS = 'store/blocks/pages/ofertas/ofertas.jsonc'
+    const HOME = 'store/blocks/pages/home/home.jsonc'
+
+    const routesConOfertas = JSON.stringify({
+      'store.custom#ofertas': { path: '/ofertas' },
+    })
+
+    it('borra ofertas.jsonc del repo si no se generó', async () => {
+      const { ctx } = buildGithubCtx({
+        [ROUTES]: trackedFile(routesConOfertas),
+        [OFERTAS]: trackedFile('{"ofertas":1}'),
+        [HOME]: trackedFile('{"home":1}'),
+      })
+
+      const plan = await ReconcilePlanService.plan(ctx, [])
+
+      expect(plan.deletions).toEqual([OFERTAS])
+      expect(plan.routesRemoved).toEqual(['store.custom#ofertas'])
+    })
+
+    it('no borra ofertas.jsonc si se generó', async () => {
+      const { ctx } = buildGithubCtx({
+        [ROUTES]: trackedFile(routesConOfertas),
+        [OFERTAS]: trackedFile('{"ofertas":1}'),
+      })
+
+      const plan = await ReconcilePlanService.plan(ctx, [
+        {
+          path: 'store/blocks/pages/ofertas',
+          filename: 'ofertas.jsonc',
+          content: '{"ofertas":1}',
+        },
+        { path: 'store', filename: 'routes.json', content: routesConOfertas },
+      ])
+
+      expect(plan.deletions).toEqual([])
+      expect(plan.routesRemoved).toEqual([])
+      expect(plan.routesFinal).toEqual(['store.custom#ofertas'])
+    })
+
+    it('no borra archivos que no sean .jsonc ni hermanos del prefijo', async () => {
+      const { ctx } = buildGithubCtx({
+        [ROUTES]: trackedFile('{}'),
+        'store/blocks/pages/ofertas/notas.json': trackedFile('{}'),
+        'store/blocks/pages/ofertas-viejas/x.jsonc': trackedFile('{}'),
+      })
+
+      const plan = await ReconcilePlanService.plan(ctx, [])
+
+      expect(plan.deletions).toEqual([])
+    })
+  })
 })

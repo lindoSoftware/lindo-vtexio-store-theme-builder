@@ -27,6 +27,10 @@ const ROUTES_PATH = normalizeRepoPath(env.ROUTES_FILE_PATH)
 // La barra final no es cosmética: sin ella `startsWith` matchearía también
 // directorios hermanos como `store/blocks/pages/customer/`.
 const CUSTOM_PREFIX = normalizeRepoPath(`${env.CUSTOM_PAGE_PATH}/`)
+const OFFERS_PREFIX = normalizeRepoPath(`${env.OFFERS_PAGE_PATH}/`)
+
+/** Únicos directorios donde reconcile puede borrar (solo `.jsonc`). */
+const DELETABLE_PREFIXES = [CUSTOM_PREFIX, OFFERS_PREFIX]
 
 /**
  * Compara lo que el CMS produjo contra lo que hay publicado en el repo.
@@ -64,9 +68,11 @@ export class ReconcilePlanService {
     )
 
     // El filtro por prefijo es lo que garantiza que reconcile nunca borre nada
-    // fuera de las custom pages.
+    // fuera de las custom pages y de la página de ofertas.
     const deletions = repoFiles
-      .filter((file) => file.path.startsWith(CUSTOM_PREFIX))
+      .filter((file) =>
+        DELETABLE_PREFIXES.some((prefix) => file.path.startsWith(prefix))
+      )
       .filter((file) => file.path.endsWith('.jsonc'))
       .filter((file) => !generatedPaths.has(file.path))
       .map((file) => file.path)
@@ -85,7 +91,7 @@ export class ReconcilePlanService {
    * rechaza cualquier archivo que quede fuera del theme.
    *
    * Precondición: `generated` tiene que ser la salida COMPLETA del build de
-   * las tres secciones (navbar, home-page, custom pages). Pasarle un
+   * las cuatro secciones (navbar, home-page, custom pages, ofertas). Pasarle un
    * subconjunto acá reescribe `routes.json` a `{}` y borra toda custom page
    * que no esté en ese subconjunto, aunque siga publicada en el CMS —quien
    * llama es el único que puede garantizar que el build fue completo.

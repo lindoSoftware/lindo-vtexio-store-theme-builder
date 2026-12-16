@@ -323,7 +323,7 @@ describe('CommitJsonCommand · un commit por publicación', () => {
     await commit(ctx, [pageFile, routesFile], removal)
 
     expect(commits(github)[0].message).toBe(
-      'Automated update custom-page and remove 1 stale custom page(s)'
+      'Automated update custom-page and remove 1 stale page(s)'
     )
   })
 })

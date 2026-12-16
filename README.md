@@ -110,7 +110,11 @@ Dos huecos de ese hook, que explican buena parte del drift que se acumula en el 
   corta para todo lo que no sea `custom-page`.
 - **No hay request de borrado para `offers-page`.** Cuando la entrada queda vacía o no
   existe, el reconcile nocturno borra `store/blocks/pages/ofertas/ofertas.jsonc` y da de
-  baja la ruta `store.custom#ofertas`.
+  baja la ruta `store.custom#ofertas`. Vaciar la página de ofertas en Strapi la saca del
+  sitio recién en el próximo reconcile nocturno: el deploy no hace nada con una página vacía.
+- **El rol o token de Strapi del Builder necesita `find` sobre "Página de ofertas".** Sin
+  ese permiso falla todo el reconcile nocturno de la cuenta; es a propósito, porque
+  tolerarlo borraría `/ofertas`.
 - **Una `custom-page` borrada sin slug conocido no dispara nada.** Si el slug no está ni en
   `event.state` ni en `event.result`, Strapi loguea un warning y no llama a Jenkins: la
   ruta y el `.jsonc` quedan huérfanos y ningún deploy posterior los toca.

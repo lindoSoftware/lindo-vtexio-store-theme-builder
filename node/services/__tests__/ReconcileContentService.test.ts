@@ -39,7 +39,7 @@ beforeEach(() => {
 })
 
 describe('ReconcileContentService.build', () => {
-  it('lee las tres secciones y junta todos los archivos', async () => {
+  it('lee las cuatro secciones y junta todos los archivos', async () => {
     const files = await ReconcileContentService.build(ctx, strapi)
 
     expect(mockGetData.mock.calls.map(([section]) => section)).toEqual([

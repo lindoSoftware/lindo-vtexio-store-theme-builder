@@ -1,5 +1,8 @@
 import { SliderBlockProcessor } from '../SliderBlockProcessor'
-import type { Banner, SliderBlock } from '../../../../../typings/homepage-response'
+import type {
+  Banner,
+  SliderBlock,
+} from '../../../../../typings/homepage-response'
 
 function createLayoutBuilder() {
   const home: string[] = []
@@ -86,9 +89,10 @@ describe('SliderBlockProcessor', () => {
     ])
 
     expect(
-      blocks['list-context.image-list#banner-1'].props.images.map(
-        (i: any) => [i.image, i.mobileImage]
-      )
+      blocks['list-context.image-list#banner-1'].props.images.map((i: any) => [
+        i.image,
+        i.mobileImage,
+      ])
     ).toEqual([
       ['https://strapi/d.png', 'https://strapi/d.png'],
       ['https://strapi/solo-m.png', 'https://strapi/solo-m.png'],
@@ -97,7 +101,11 @@ describe('SliderBlockProcessor', () => {
 
   it('saltea banners sin imagenes y no genera nada si no queda ninguno', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-    const none = banner({ name: 'Vacio', desktopImage: null, mobileImage: null })
+    const none = banner({
+      name: 'Vacio',
+      desktopImage: null,
+      mobileImage: null,
+    })
 
     const a = run([none, banner()])
 

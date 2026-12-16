@@ -172,7 +172,7 @@ describe('FormProcessor', () => {
 })
 
 describe('mensaje de éxito', () => {
-  const successText = (successTitle?: string | null, successText?: string | null) => {
+  const successText = (successTitle?: string | null, text?: string | null) => {
     const builder = new VtexLayoutBuilder()
     const pageKey = 'store.custom#boton-de-arrepentimiento'
 
@@ -186,7 +186,7 @@ describe('mensaje de éxito', () => {
           schema: { type: 'object', properties },
         },
         successTitle,
-        successText,
+        successText: text,
       },
       pageKey,
       1
@@ -223,7 +223,9 @@ describe('mensaje de éxito', () => {
   })
 
   it('hace un párrafo por línea del texto', () => {
-    expect(successText('Listo', 'Primera línea.\r\n\r\nSegunda línea.\nTercera.')).toBe(
+    expect(
+      successText('Listo', 'Primera línea.\r\n\r\nSegunda línea.\nTercera.')
+    ).toBe(
       '### Listo\n\nPrimera línea.\n\nSegunda línea.\n\nTercera.\n\n[Volver al inicio](/)'
     )
   })

@@ -30,11 +30,14 @@ export class MultipleImageSelectorProcessor extends BlockProcessor<MultipleImage
   }
 
   private processSelector(selector: ImageSelector, index: number): void {
-    const isFirst = index === 1
+    // La tira, la grilla y la clase de solo desktop son de la home del celular
+    const isHomeFirst = index === 1 && this.page.isHome
 
-    if (isFirst) this.addToHome(MOBILE_OFFERS_STRIP)
+    if (isHomeFirst) this.addToPage(MOBILE_OFFERS_STRIP)
 
-    const rowProps = isFirst ? { blockClass: DESKTOP_ONLY_CLASS } : undefined
+    const rowProps = isHomeFirst
+      ? { blockClass: DESKTOP_ONLY_CLASS }
+      : undefined
 
     if (selector.title) {
       this.createTitleBlock(selector.title, index, rowProps)
@@ -42,7 +45,7 @@ export class MultipleImageSelectorProcessor extends BlockProcessor<MultipleImage
 
     this.createSliderBlock(selector, index, rowProps)
 
-    if (isFirst) this.addToHome(MOBILE_CATEGORY_GRID)
+    if (isHomeFirst) this.addToPage(MOBILE_CATEGORY_GRID)
   }
 
   private createTitleBlock(
@@ -50,10 +53,10 @@ export class MultipleImageSelectorProcessor extends BlockProcessor<MultipleImage
     index: number,
     rowProps?: Record<string, string>
   ): void {
-    const titleBlock = `flex-layout.row#image-selector-title-${index}`
-    const richTextSelector = `rich-text#image-selector-title-${index}`
+    const titleBlock = this.id(`flex-layout.row#image-selector-title-${index}`)
+    const richTextSelector = this.id(`rich-text#image-selector-title-${index}`)
 
-    this.addToHome(titleBlock)
+    this.addToPage(titleBlock)
 
     this.createBlock(titleBlock, {
       blockName: titleBlock,
@@ -75,10 +78,13 @@ export class MultipleImageSelectorProcessor extends BlockProcessor<MultipleImage
     index: number,
     rowProps?: Record<string, string>
   ): void {
-    const selectorRow = `flex-layout.row#image-selector-slider-${index}`
-    const sliderSelector = `slider-layout#image-selector-${index}`
+    const selectorRow = this.id(
+      `flex-layout.row#image-selector-slider-${index}`
+    )
 
-    this.addToHome(selectorRow)
+    const sliderSelector = this.id(`slider-layout#image-selector-${index}`)
+
+    this.addToPage(selectorRow)
 
     this.createBlock(selectorRow, {
       blockName: selectorRow,
@@ -105,8 +111,8 @@ export class MultipleImageSelectorProcessor extends BlockProcessor<MultipleImage
 
   private createImageColumns(images: ImageItem[]): string[] {
     return images.map((image, i) => {
-      const col = `flex-layout.col#item${i + 1}`
-      const link = `link#item${i + 1}`
+      const col = this.id(`flex-layout.col#item${i + 1}`)
+      const link = this.id(`link#item${i + 1}`)
 
       this.createBlock(col, {
         blockName: col,
@@ -135,7 +141,7 @@ export class MultipleImageSelectorProcessor extends BlockProcessor<MultipleImage
     const children: string[] = []
 
     if (image.image) {
-      const imageBlock = `image#img${index + 1}`
+      const imageBlock = this.id(`image#img${index + 1}`)
 
       this.createBlock(imageBlock, {
         blockName: imageBlock,
@@ -149,7 +155,7 @@ export class MultipleImageSelectorProcessor extends BlockProcessor<MultipleImage
     }
 
     if (image.text) {
-      const textBlock = `rich-text#title${index + 1}`
+      const textBlock = this.id(`rich-text#title${index + 1}`)
 
       this.createBlock(textBlock, {
         blockName: textBlock,

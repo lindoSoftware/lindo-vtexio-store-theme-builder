@@ -6,7 +6,7 @@ export class ImagePuzzleBlockProcessor extends BlockProcessor<ImagePuzzleBlock> 
   public process(section: ImagePuzzleBlock, index: number): void {
     if (!isWithinDateRange(section.beginning, section.expiration)) return
 
-    const blockName = `image-puzzle#image-puzzle-${index + 1}`
+    const blockName = this.id(`image-puzzle#image-puzzle-${index + 1}`)
 
     this.createBlock(blockName, {
       blockName,
@@ -31,6 +31,6 @@ export class ImagePuzzleBlockProcessor extends BlockProcessor<ImagePuzzleBlock> 
       },
     })
 
-    this.addToHome(blockName)
+    this.addToPage(blockName)
   }
 }

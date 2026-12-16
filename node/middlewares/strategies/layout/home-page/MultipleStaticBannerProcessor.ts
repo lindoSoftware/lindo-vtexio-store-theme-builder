@@ -28,11 +28,11 @@ export class MultipleStaticBannerProcessor extends BlockProcessor<MultipleStatic
     index: number
   ): void {
     const rowId = `static-banner-${index}`
-    const staticBannerRow = `flex-layout.row#${rowId}`
-    const staticBannerList = `list-context.image-list#${rowId}`
-    const sliderLayoutPropsRow = `slider-layout#${rowId}`
+    const staticBannerRow = this.id(`flex-layout.row#${rowId}`)
+    const staticBannerList = this.id(`list-context.image-list#${rowId}`)
+    const sliderLayoutPropsRow = this.id(`slider-layout#${rowId}`)
 
-    this.addToHome(staticBannerRow)
+    this.addToPage(staticBannerRow)
 
     this.createBlock(staticBannerRow, {
       blockName: staticBannerRow,

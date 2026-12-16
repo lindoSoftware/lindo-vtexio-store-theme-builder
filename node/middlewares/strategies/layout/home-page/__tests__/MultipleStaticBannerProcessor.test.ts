@@ -105,9 +105,11 @@ describe('MultipleStaticBannerProcessor', () => {
       ])
     )
 
-    expect(blocks['slider-layout#static-banner-1'].props.itemsPerPage).toEqual(
-      { desktop: 1, tablet: 3, phone: 2 }
-    )
+    expect(blocks['slider-layout#static-banner-1'].props.itemsPerPage).toEqual({
+      desktop: 1,
+      tablet: 3,
+      phone: 2,
+    })
   })
 
   it('la query de la home pide los banners por pantalla', () => {

@@ -9,6 +9,7 @@ import {
   pageClass,
   sectionClass,
 } from '../layout/custom-page/pageScopeClasses'
+import { RESERVED_CUSTOM_PAGE_SLUGS } from '../layout/home-page/PageContext'
 import { BlockNameHelper } from '../../../utils/BlockNameHelper'
 import env from '../../../env'
 
@@ -164,6 +165,13 @@ export class CustomPageBuildJsonStrategy
       if (!slug) {
         console.warn(
           `Skipping custom page with invalid slug: "${page.slug}" (path: "${page.path}")`
+        )
+        continue
+      }
+
+      if (RESERVED_CUSTOM_PAGE_SLUGS.includes(slug)) {
+        console.warn(
+          `Skipping custom page with reserved slug: "${page.slug}" (path: "${page.path}")`
         )
         continue
       }

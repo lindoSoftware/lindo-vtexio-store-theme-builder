@@ -19,3 +19,11 @@ export const OFFERS_PAGE_CONTEXT: PageContext = {
   idPrefix: 'ofertas-',
   isHome: false,
 }
+
+/**
+ * Slugs que una custom page no puede usar porque su pageKey (`store.custom#<slug>`)
+ * ya lo ocupa otra página del Builder. Se derivan del pageKey de la página de ofertas.
+ */
+export const RESERVED_CUSTOM_PAGE_SLUGS: readonly string[] = [
+  OFFERS_PAGE_CONTEXT.pageKey.replace('store.custom#', ''),
+]

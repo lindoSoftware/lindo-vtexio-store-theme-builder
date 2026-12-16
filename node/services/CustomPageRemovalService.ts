@@ -1,5 +1,6 @@
 import type { CustomPagesData } from '../typings/custompage-response'
 import { BlockNameHelper } from '../utils/BlockNameHelper'
+import { RESERVED_CUSTOM_PAGE_SLUGS } from '../middlewares/strategies/layout/home-page/PageContext'
 import { initGitHubClient } from '../utils/github.helper'
 import { normalizeRepoPath } from '../utils/normalizeRepoPath'
 import env from '../env'
@@ -39,6 +40,16 @@ export class CustomPageRemovalService {
     if (!slug) {
       ctx.vtex.logger.warn({
         message: `[CustomPageRemovalService] Invalid previousSlug: "${previousSlug}". Nothing to remove.`,
+      })
+
+      return NOTHING_TO_REMOVE
+    }
+
+    // Un slug reservado es de otra página del Builder (ej. ofertas): borrar o
+    // renombrar una custom page con ese slug no puede llevarse su ruta.
+    if (RESERVED_CUSTOM_PAGE_SLUGS.includes(slug)) {
+      ctx.vtex.logger.warn({
+        message: `[CustomPageRemovalService] previousSlug "${slug}" is reserved. Nothing to remove.`,
       })
 
       return NOTHING_TO_REMOVE

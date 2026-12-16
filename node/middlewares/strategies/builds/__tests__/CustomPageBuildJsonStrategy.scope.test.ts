@@ -40,3 +40,33 @@ describe('CustomPageBuildJsonStrategy: clases de alcance', () => {
     expect(layout['flex-layout.row#title-sobre-nosotros'].props).toBeUndefined()
   })
 })
+
+describe('CustomPageBuildJsonStrategy: slugs reservados', () => {
+  it('descarta una página con slug ofertas y publica las demás', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const page = (slug: string) => ({
+      slug,
+      path: slug,
+      title: slug,
+      subtitle: null,
+      content: [],
+    })
+
+    const data = {
+      customPages: [page('ofertas'), page('Ofertas'), page('faq')],
+    } as unknown as CustomPagesData
+
+    const files = await new CustomPageBuildJsonStrategy('').build(data)
+
+    expect(
+      files.map((f) => f.filename).sort((a, b) => a.localeCompare(b))
+    ).toEqual(['faq.jsonc', 'routes.json'])
+    const routes = JSON.parse(
+      files.find((f) => f.filename === 'routes.json')!.content
+    )
+
+    expect(Object.keys(routes)).toEqual(['store.custom#faq'])
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
+  })
+})

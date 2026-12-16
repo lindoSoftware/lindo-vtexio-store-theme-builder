@@ -135,4 +135,22 @@ describe('CustomPageRemovalService.plan', () => {
       filePaths: [],
     })
   })
+
+  it('no da de baja la ruta de la página de ofertas con previousSlug ofertas', async () => {
+    const { ctx, github } = buildGithubCtx({
+      [ROUTES_FILE_PATH]: jsonFile(
+        { ...publishedRoutes, 'store.custom#ofertas': { path: '/ofertas' } },
+        'routes-sha'
+      ),
+    })
+
+    const removal = await CustomPageRemovalService.plan(
+      ctx,
+      pagesWith('nueva-pagina'),
+      'ofertas'
+    )
+
+    expect(removal).toEqual(NOTHING)
+    expect(github.getFileContent).not.toHaveBeenCalled()
+  })
 })

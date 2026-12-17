@@ -197,6 +197,6 @@ export class CommitJsonCommand<
       return message
     }
 
-    return `${message} and remove ${this.removal.filePaths.length} stale custom page(s)`
+    return `${message} and remove ${this.removal.filePaths.length} stale page(s)`
   }
 }

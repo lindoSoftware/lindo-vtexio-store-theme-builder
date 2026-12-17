@@ -62,10 +62,10 @@ export class SliderBlockProcessor extends BlockProcessor<SliderBlock> {
     section: SliderBlock,
     banners: ResolvedBanner[]
   ): void {
-    const bannerRow = `flex-layout.row#banner-${this.counter}`
-    const imageList = `list-context.image-list#banner-${this.counter}`
+    const bannerRow = this.id(`flex-layout.row#banner-${this.counter}`)
+    const imageList = this.id(`list-context.image-list#banner-${this.counter}`)
 
-    this.addToHome(bannerRow)
+    this.addToPage(bannerRow)
 
     this.createBlock(bannerRow, {
       blockName: bannerRow,
@@ -92,10 +92,10 @@ export class SliderBlockProcessor extends BlockProcessor<SliderBlock> {
 
   private processWithVideos(banners: ResolvedBanner[]): void {
     const n = this.counter
-    const bannerRow = `flex-layout.row#banner-${n}`
-    const slider = `slider-layout#banner-${n}`
+    const bannerRow = this.id(`flex-layout.row#banner-${n}`)
+    const slider = this.id(`slider-layout#banner-${n}`)
 
-    this.addToHome(bannerRow)
+    this.addToPage(bannerRow)
 
     this.createBlock(bannerRow, {
       blockName: bannerRow,
@@ -106,8 +106,8 @@ export class SliderBlockProcessor extends BlockProcessor<SliderBlock> {
       const i = idx + 1
 
       return b.link
-        ? `link#banner-${n}-${i}`
-        : `flex-layout.col#banner-${n}-${i}`
+        ? this.id(`link#banner-${n}-${i}`)
+        : this.id(`flex-layout.col#banner-${n}-${i}`)
     })
 
     this.createBlock(slider, {
@@ -126,11 +126,11 @@ export class SliderBlockProcessor extends BlockProcessor<SliderBlock> {
     banners.forEach((b, idx) => {
       const i = idx + 1
       const id = `banner-${n}-${i}`
-      const desktopLayout = `responsive-layout.desktop#${id}`
-      const mobileLayout = `responsive-layout.mobile#${id}`
+      const desktopLayout = this.id(`responsive-layout.desktop#${id}`)
+      const mobileLayout = this.id(`responsive-layout.mobile#${id}`)
 
       if (b.link) {
-        const link = `link#${id}`
+        const link = this.id(`link#${id}`)
 
         this.createBlock(link, {
           blockName: link,
@@ -138,7 +138,7 @@ export class SliderBlockProcessor extends BlockProcessor<SliderBlock> {
           props: { href: b.link, blockClass: 'home-slide' },
         })
       } else {
-        const col = `flex-layout.col#${id}`
+        const col = this.id(`flex-layout.col#${id}`)
 
         this.createBlock(col, {
           blockName: col,
@@ -148,7 +148,7 @@ export class SliderBlockProcessor extends BlockProcessor<SliderBlock> {
 
       for (const device of ['desktop', 'mobile'] as const) {
         const layout = device === 'desktop' ? desktopLayout : mobileLayout
-        const media = `${b.kind}#${id}-${device}`
+        const media = this.id(`${b.kind}#${id}-${device}`)
 
         this.createBlock(layout, { blockName: layout, children: [media] })
         this.createBlock(media, {

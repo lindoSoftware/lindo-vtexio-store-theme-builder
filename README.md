@@ -92,13 +92,14 @@ Builder valida en código, antes de cualquier request, que `strapiURL` sea
 El hook vive en `src/index.ts` del repo `lindo-vtexio-strapi-coco`, y el pipeline de ese
 mismo repo (`jenkinsfile`) reenvía su parámetro `BODY` **verbatim** a este endpoint.
 
-Strapi tiene suscritos exactamente tres modelos y `section` sale de
+Strapi tiene suscritos exactamente cuatro modelos y `section` sale de
 `model.uid.split('.').pop()`, así que el conjunto de requests posibles es cerrado:
 
 | Cambio en el CMS | Payload |
 | --- | --- |
 | `navbar` creado o editado | `{"section":"navbar"}` |
 | `home-page` creado o editado | `{"section":"home-page"}` |
+| `offers-page` creada o editada | `{"section":"offers-page"}` |
 | `custom-page` creada o editada | `{"section":"custom-page","variables":{"filters":{"slug":{"eq":"<slug>"}}}}` |
 | `custom-page` con el slug renombrado | el anterior **+** `"previousSlug":"<slug-viejo>"` |
 | `custom-page` eliminada | `{"section":"custom-page","deleted":true,"previousSlug":"<slug>"}` |
@@ -107,6 +108,13 @@ Dos huecos de ese hook, que explican buena parte del drift que se acumula en el 
 
 - **No hay request de borrado para `navbar` ni `home-page`.** El `afterDelete` de Strapi
   corta para todo lo que no sea `custom-page`.
+- **No hay request de borrado para `offers-page`.** Cuando la entrada queda vacía o no
+  existe, el reconcile nocturno borra `store/blocks/pages/ofertas/ofertas.jsonc` y da de
+  baja la ruta `store.custom#ofertas`. Vaciar la página de ofertas en Strapi la saca del
+  sitio recién en el próximo reconcile nocturno: el deploy no hace nada con una página vacía.
+- **El rol o token de Strapi del Builder necesita `find` sobre "Página de ofertas".** Sin
+  ese permiso falla todo el reconcile nocturno de la cuenta; es a propósito, porque
+  tolerarlo borraría `/ofertas`.
 - **Una `custom-page` borrada sin slug conocido no dispara nada.** Si el slug no está ni en
   `event.state` ni en `event.result`, Strapi loguea un warning y no llama a Jenkins: la
   ruta y el `.jsonc` quedan huérfanos y ningún deploy posterior los toca.
@@ -143,7 +151,7 @@ el mismo helper que `/_v/reconcile`.
 }
 ```
 
-- `section`: `"navbar"` | `"home-page"` | `"custom-page"`
+- `section`: `"navbar"` | `"home-page"` | `"custom-page"` | `"offers-page"`
 - `variables`: opcional, se pasa tal cual como variables a la query de Strapi (solo lo usa
   `custom-page`). **Si se omite**, el `$filters` de `CUSTOM_PAGE_QUERY` queda nulo, así que
   no filtra por slug. Que además traiga *todas* las custom pages depende de que la query
@@ -192,6 +200,7 @@ caído o GitHub rechazando el commit.
 | `navbar` | `NAVBAR_QUERY` | `store/blocks/header/custom-navbar.jsonc` |
 | `home-page` | `HOME_PAGE_QUERY` | `store/blocks/pages/home/home.jsonc` |
 | `custom-page` | `CUSTOM_PAGE_QUERY` | `store/blocks/pages/custom/<path>/<slug>.jsonc` + `store/routes.json` |
+| `offers-page` | `OFFERS_PAGE_QUERY` | `store/blocks/pages/ofertas/ofertas.jsonc` + ruta `/ofertas` (`store.custom#ofertas`) en `store/routes.json` |
 
 `routes.json` no se sobrescribe: se hace merge con el contenido existente en el repo
 (las rutas nuevas pisan a las viejas en caso de conflicto). Si una sección no genera

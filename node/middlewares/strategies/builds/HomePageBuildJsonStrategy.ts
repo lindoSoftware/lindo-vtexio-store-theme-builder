@@ -3,6 +3,7 @@ import type { HomePageData } from '../../../typings/homepage-response'
 import type { GeneratedFile } from '../../commands/BuildJsonCommand'
 import { VtexLayoutBuilder } from '../layout/VtexLayoutBuilder'
 import { BlockProcessorFactory } from '../layout/home-page/BlockProcessorFactory'
+import { HOME_PAGE_CONTEXT } from '../layout/home-page/PageContext'
 
 export class HomePageBuildJsonStrategy
   implements BuildJsonStrategy<HomePageData>
@@ -19,7 +20,7 @@ export class HomePageBuildJsonStrategy
     )
 
     // Inicializar la página home
-    layoutBuilder.initializePage('store.home')
+    layoutBuilder.initializePage(HOME_PAGE_CONTEXT.pageKey)
 
     // Procesar cada sección
     data.homePage.content.forEach((section, index) => {

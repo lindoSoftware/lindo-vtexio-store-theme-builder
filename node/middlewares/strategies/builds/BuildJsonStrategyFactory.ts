@@ -1,17 +1,23 @@
 import { NavbarBuildJsonStrategy } from './NavbarBuildJsonStrategy'
 import { CustomPageBuildJsonStrategy } from './CustomPageBuildJsonStrategy'
 import { HomePageBuildJsonStrategy } from './HomePageBuildJsonStrategy'
+import { OffersPageBuildJsonStrategy } from './OffersPageBuildJsonStrategy'
 import type { BuildJsonStrategy } from './BuildJsonStrategy'
 import type { SectionDataMap } from '../../../typings/sections-map'
 
-const strategyMap = {
+const strategyMap: {
+  [K in keyof SectionDataMap]: new (strapiURL: string) => BuildJsonStrategy<
+    SectionDataMap[K]
+  >
+} = {
   navbar: NavbarBuildJsonStrategy,
   'custom-page': CustomPageBuildJsonStrategy,
   'home-page': HomePageBuildJsonStrategy,
-} as const
+  'offers-page': OffersPageBuildJsonStrategy,
+}
 
 export class BuildJsonStrategyFactory {
-  public static create<TSection extends keyof typeof strategyMap>(
+  public static create<TSection extends keyof SectionDataMap>(
     section: TSection,
     strapiURL: string
   ): BuildJsonStrategy<SectionDataMap[TSection]> {

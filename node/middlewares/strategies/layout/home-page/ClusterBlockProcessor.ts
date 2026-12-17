@@ -16,10 +16,12 @@ export class ClusterBlockProcessor extends BlockProcessor<ClusterBlock> {
     const PRODUCT_SUMMARY_APP = `${appVendor()}.product-summary`
 
     this.counter++
-    const clusterRow = `flex-layout.row#cluster-${this.counter}`
-    const productList = `${PRODUCT_SUMMARY_APP}:list-context.product-list#cluster-${this.counter}`
+    const clusterRow = this.id(`flex-layout.row#cluster-${this.counter}`)
+    const productList = this.id(
+      `${PRODUCT_SUMMARY_APP}:list-context.product-list#cluster-${this.counter}`
+    )
 
-    this.addToHome(clusterRow)
+    this.addToPage(clusterRow)
 
     this.createBlock(clusterRow, {
       blockName: clusterRow,

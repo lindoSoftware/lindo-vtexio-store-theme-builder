@@ -1,7 +1,7 @@
 {
   "name": "store-theme-builder",
   "vendor": "lindo",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "title": "Store Theme Builder",
   "description": "",
   "builders": {
